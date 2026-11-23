@@ -26,11 +26,15 @@ export interface NewElementOptions {
   text?: string;
   src?: string;
   assetId?: string | null;
-  language?: string;
-  title?: string;
 }
 
-export function createElement(type: ElementType, options: NewElementOptions): CanvasElement {
+/** Legacy `code` elements remain renderable/editable, but new ones are created only on CODE boards. */
+type CreatableElementType = Exclude<ElementType, 'code'>;
+
+export function createElement(
+  type: CreatableElementType,
+  options: NewElementOptions,
+): CanvasElement {
   const base = {
     id: options.id ?? newId(),
     x: options.start.x,
@@ -98,16 +102,6 @@ export function createElement(type: ElementType, options: NewElementOptions): Ca
         height: 160,
         src: options.src ?? '',
         ...(options.assetId ? { assetId: options.assetId } : {}),
-      };
-    case 'code':
-      return {
-        ...base,
-        type: 'code',
-        width: 420,
-        height: 260,
-        text: options.text ?? '// Write code here',
-        language: options.language ?? 'typescript',
-        title: options.title ?? 'Snippet',
       };
   }
 }

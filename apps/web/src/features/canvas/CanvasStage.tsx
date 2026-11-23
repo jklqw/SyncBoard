@@ -391,12 +391,12 @@ export function CanvasStage({ boardId, stageRef }: CanvasStageProps) {
         return;
       }
 
-      if (tool === 'text' || tool === 'sticky' || tool === 'code') {
+      if (tool === 'text' || tool === 'sticky') {
         const element = createElement(tool, {
           style: tool === 'sticky' ? { ...style, fill: '#F5E9D2' } : style,
           start: world,
           zIndex: nextZIndex(elements),
-          text: tool === 'code' ? '// Paste or write code here' : '',
+          text: '',
         });
         upsertElements([element]);
         setSelection([element.id]);
@@ -654,7 +654,6 @@ export function CanvasStage({ boardId, stageRef }: CanvasStageProps) {
       if (key === 't' && canWrite) setTool('text');
       if (key === 's' && canWrite && !meta) setTool('sticky');
       if (key === 'i' && canWrite) setTool('image');
-      if (key === 'c' && canWrite && !meta) setTool('code');
 
       if (key === 'escape') {
         clearSelection();
