@@ -41,7 +41,7 @@ interface CollabContextValue extends YDocApi {
   setCursor: (cursor: CursorState | null) => void;
   setSelection: (ids: string[]) => void;
   setTool: (tool: ToolId) => void;
-  setPresenting: (active: boolean) => void;
+  setPresenting: (active: boolean, viewport?: Camera) => void;
   broadcastViewport: (camera: Camera) => void;
 }
 
@@ -197,17 +197,17 @@ export function CollabProvider({
   );
 
   const setPresenting = useCallback(
-    (active: boolean) => {
+    (active: boolean, viewport?: Camera) => {
       if (!canWrite) return;
       const current = awareness.getLocalState();
       if (!current) return;
-      // Publish the current camera in the same awareness frame as the mode flag.
-      // Followers can then jump to the presenter's view instantly, without
-      // waiting for the first pan/zoom after the toggle.
+      // Publish the current view in the same awareness frame as the mode flag.
+      // Canvas callers use the viewport camera; code boards pass their scroll
+      // offsets. Followers jump immediately without waiting for the first move.
       awareness.setLocalState({
         ...current,
         presenting: active,
-        viewport: active ? cameraOf(useViewportStore.getState()) : null,
+        viewport: active ? (viewport ?? cameraOf(useViewportStore.getState())) : null,
       });
       setPresentingUi(active);
     },

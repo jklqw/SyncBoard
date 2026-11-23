@@ -1,28 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, type KeyboardEvent } from 'react';
 import type { CodeElement } from '@syncboard/shared';
 import { useViewportStore } from '../../stores/useViewportStore';
-import { CODE_TOKEN_COLORS, tokenizeCode } from './utils/codeHighlight';
+import { CodeEditorSurface } from '../code/CodeEditorSurface';
+import { CODE_LANGUAGES } from '../code/languages';
 import { worldToScreen } from './utils/geometry';
-
-const LANGUAGES = [
-  'typescript',
-  'javascript',
-  'python',
-  'go',
-  'rust',
-  'java',
-  'c',
-  'cpp',
-  'csharp',
-  'php',
-  'ruby',
-  'sql',
-  'bash',
-  'json',
-  'yaml',
-  'markdown',
-  'plaintext',
-] as const;
 
 interface CodeEditorOverlayProps {
   element: CodeElement;
@@ -38,23 +19,16 @@ export function CodeEditorOverlay({ element, onChange, onClose }: CodeEditorOver
     () => ({ x: cameraX, y: cameraY, scale: cameraScale }),
     [cameraX, cameraY, cameraScale],
   );
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const highlightRef = useRef<HTMLPreElement>(null);
   const screen = worldToScreen({ x: element.x, y: element.y }, camera);
   const width = Math.max(element.width, 320) * camera.scale;
   const height = Math.max(element.height, 200) * camera.scale;
-  const highlighted = useMemo(
-    () => tokenizeCode(element.text, element.language),
-    [element.text, element.language],
-  );
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      ref.current?.focus();
-      ref.current?.select();
-    }, 80);
-    return () => window.clearTimeout(timer);
-  }, []);
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onClose();
+    }
+  }
 
   return (
     <div
@@ -67,6 +41,7 @@ export function CodeEditorOverlay({ element, onChange, onClose }: CodeEditorOver
         transform: `rotate(${element.rotation}deg)`,
         transformOrigin: 'top left',
       }}
+      onKeyDown={handleKeyDown}
     >
       <div
         className="flex items-center gap-2 border-b px-2 py-1.5"
@@ -85,7 +60,7 @@ export function CodeEditorOverlay({ element, onChange, onClose }: CodeEditorOver
           aria-label="Code language"
           onChange={(event) => onChange({ language: event.target.value })}
         >
-          {LANGUAGES.map((language) => (
+          {CODE_LANGUAGES.map((language) => (
             <option key={language} value={language}>
               {language}
             </option>
@@ -107,50 +82,13 @@ export function CodeEditorOverlay({ element, onChange, onClose }: CodeEditorOver
           ✕
         </button>
       </div>
-      <div className="relative min-h-0 flex-1 overflow-hidden" style={{ background: '#18181B' }}>
-        <pre
-          ref={highlightRef}
-          aria-hidden="true"
-          className="sb-mono pointer-events-none absolute inset-0 m-0 overflow-hidden whitespace-pre p-3 text-[12px]"
-          style={{ color: '#D4D4D8', lineHeight: 1.5, tabSize: 2 }}
-        >
-          {highlighted.map((tokens, lineIndex) => (
-            <span key={lineIndex}>
-              {tokens.map((token, column) => (
-                <span key={column} style={{ color: CODE_TOKEN_COLORS[token.tone] }}>
-                  {token.text}
-                </span>
-              ))}
-              {lineIndex < highlighted.length - 1 ? '\n' : null}
-            </span>
-          ))}
-        </pre>
-        <textarea
-          ref={ref}
-          className="sb-code-input sb-mono absolute inset-0 h-full w-full resize-none overflow-auto border-none bg-transparent p-3 text-[12px] outline-none"
-          style={{ lineHeight: 1.5, tabSize: 2 }}
-          value={element.text}
-          aria-label="Edit code snippet"
-          spellCheck={false}
-          wrap="off"
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          onChange={(event) => onChange({ text: event.target.value })}
-          onScroll={(event) => {
-            const highlight = highlightRef.current;
-            if (!highlight) return;
-            highlight.scrollTop = event.currentTarget.scrollTop;
-            highlight.scrollLeft = event.currentTarget.scrollLeft;
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              event.preventDefault();
-              onClose();
-            }
-          }}
-        />
-      </div>
+      <CodeEditorSurface
+        value={element.text}
+        language={element.language}
+        label="Edit code snippet"
+        autoFocus
+        onChange={(text) => onChange({ text })}
+      />
     </div>
   );
 }
