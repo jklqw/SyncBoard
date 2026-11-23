@@ -1,4 +1,11 @@
-import type { BoardSummary, BoardTemplate, Role, SnapshotDto, CommentDto } from '@syncboard/shared';
+import type {
+  BoardSummary,
+  BoardTemplate,
+  BoardType,
+  Role,
+  SnapshotDto,
+  CommentDto,
+} from '@syncboard/shared';
 import { apiFetch, queryString } from './client';
 
 export interface CreateCommentInput {
@@ -56,6 +63,7 @@ export const boardsApi = {
 
   create(input: {
     title: string;
+    type: BoardType;
     template: BoardTemplate;
     folderName?: string | null;
   }): Promise<BoardSummary> {
@@ -63,7 +71,8 @@ export const boardsApi = {
       method: 'POST',
       body: {
         title: input.title,
-        template: input.template,
+        type: input.type,
+        template: input.type === 'CODE' ? 'blank' : input.template,
         ...(input.folderName ? { folderName: input.folderName } : {}),
       },
     });

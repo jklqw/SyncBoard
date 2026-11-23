@@ -11,15 +11,9 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { BOARD_TEMPLATES, type BoardTemplate } from '../templates';
+import { BOARD_TEMPLATES, BOARD_TYPES, type BoardTemplate, type BoardType } from '../templates';
 
-export const BOARD_FILTERS = [
-  'recent',
-  'owned',
-  'shared',
-  'favorites',
-  'archived',
-] as const;
+export const BOARD_FILTERS = ['recent', 'owned', 'shared', 'favorites', 'archived'] as const;
 
 export type BoardFilter = (typeof BOARD_FILTERS)[number];
 
@@ -28,6 +22,10 @@ export class CreateBoardDto {
   @MinLength(1)
   @MaxLength(200)
   title!: string;
+
+  @IsOptional()
+  @IsIn(BOARD_TYPES)
+  type?: BoardType;
 
   @IsOptional()
   @IsIn(BOARD_TEMPLATES)

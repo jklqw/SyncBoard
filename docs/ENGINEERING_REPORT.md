@@ -50,7 +50,9 @@ clients reordering concurrently in the CRDT therefore cannot clobber each other'
 first-class relational models with unique constraints on `(boardId, userId)` memberships, unique
 token hashes and share tokens, and composite indexes on the hot paths (`ownerId, updatedAt`,
 `boardId, createdAt`, `userId, familyId`). Cascade deletes keep board-related data consistent;
-audit logs use `SetNull` to preserve activity history after user deletion.
+audit logs use `SetNull` to preserve activity history after user deletion. `Board.type` distinguishes
+whiteboards from code boards: both share the same `Y.Doc`, snapshot pipeline and RBAC path, while
+code boards keep their document in `Y.Text` and metadata in `Y.Map` roots rather than `elements`.
 
 ### Why BYTEA snapshots beat row-per-shape JSONB
 
@@ -68,12 +70,12 @@ history stores full binary `BoardSnapshot` rows, enabling exact point-in-time re
 The canvas is split into isolated Konva layers so a local drag or cursor move never
 invalidates the full scene graph:
 
-| Layer | Contents | Repaint trigger |
-| --- | --- | --- |
-| Grid | Dot / line background | Viewport pan/zoom only |
-| Static | Non-selected durable elements | CRDT change outside selection |
-| Active | Selected / in-progress shapes | Pointer gestures, transformers |
-| Overlay | Remote cursors, selection chrome, snap guides | Awareness + UI chrome |
+| Layer   | Contents                                      | Repaint trigger                |
+| ------- | --------------------------------------------- | ------------------------------ |
+| Grid    | Dot / line background                         | Viewport pan/zoom only         |
+| Static  | Non-selected durable elements                 | CRDT change outside selection  |
+| Active  | Selected / in-progress shapes                 | Pointer gestures, transformers |
+| Overlay | Remote cursors, selection chrome, snap guides | Awareness + UI chrome          |
 
 ### Spatial index
 
@@ -98,10 +100,10 @@ architecture budget (60 FPS target at 5k elements with culling) and the
 once the stack is runnable.
 
 | Element Count | Without Culling (FPS, estimated) | With RBush + Layer Isolation (FPS, estimated) | Heap Memory (MB, estimated) |
-| --- | --- | --- | --- |
-| 500 | ~45–55 | ~60 | ~35–50 |
-| 2,000 | ~18–28 | ~55–60 | ~70–95 |
-| 5,000 | ~6–12 | ~50–60 | ~140–180 |
+| ------------- | -------------------------------- | --------------------------------------------- | --------------------------- |
+| 500           | ~45–55                           | ~60                                           | ~35–50                      |
+| 2,000         | ~18–28                           | ~55–60                                        | ~70–95                      |
+| 5,000         | ~6–12                            | ~50–60                                        | ~140–180                    |
 
 **How to replace estimates:** open a board with `?stress=5000`, record 10 s of
 `requestAnimationFrame` deltas with and without the spatial index path, and overwrite
@@ -138,14 +140,14 @@ Roles are ranked `OWNER > EDITOR > COMMENTER > VIEWER`. Shared helpers
 (`canWriteDocument`, `canComment`, `roleAtLeast`) and Nest `BoardRoleGuard` /
 WebSocket frame filters enforce the same rules on REST and CRDT paths.
 
-| Capability | OWNER | EDITOR | COMMENTER | VIEWER |
-| --- | --- | --- | --- | --- |
-| Read board / receive Yjs sync | ✓ | ✓ | ✓ | ✓ |
-| Mutate durable Y.Doc elements | ✓ | ✓ | ✗ | ✗ |
-| Create / resolve comments | ✓ | ✓ | ✓ | ✗ |
-| Invite / change member roles | ✓ | ✗ | ✗ | ✗ |
-| Delete board / transfer ownership | ✓ | ✗ | ✗ | ✗ |
-| Mint share links (≤ EDITOR) | ✓ | ✗ | ✗ | ✗ |
+| Capability                        | OWNER | EDITOR | COMMENTER | VIEWER |
+| --------------------------------- | ----- | ------ | --------- | ------ |
+| Read board / receive Yjs sync     | ✓     | ✓      | ✓         | ✓      |
+| Mutate durable Y.Doc elements     | ✓     | ✓      | ✗         | ✗      |
+| Create / resolve comments         | ✓     | ✓      | ✓         | ✗      |
+| Invite / change member roles      | ✓     | ✗      | ✗         | ✗      |
+| Delete board / transfer ownership | ✓     | ✗      | ✗         | ✗      |
+| Mint share links (≤ EDITOR)       | ✓     | ✗      | ✗         | ✗      |
 
 A Viewer that injects a crafted binary update is rejected server-side even if the
 client UI is bypassed.
@@ -216,14 +218,14 @@ board page + object store.
 
 ## 7. Security Hardening & OWASP Threat Model (Phase 6)
 
-| Threat Category | Attack Vector | Mitigation Implemented | Commit / area | Verification |
-| --- | --- | --- | --- | --- |
-| Broken Access Control | Viewer sends crafted Yjs binary update over WS | Server-side Yjs frame inspection + role re-check + Redis revocation | `security(ws)` / collab RBAC filter | Unit tests + Playwright (when infra available) |
-| Credential Stuffing | Brute-force login / token theft | Argon2id + Redis sliding-window rate limit + refresh-token reuse detection | `security(auth)` / rate-limit module | Supertest (CI job when Hub reachable) |
-| XSS / Script Injection | Malicious SVG upload or text payload | Magic-byte check + Sharp re-encode + DOMPurify + strict CSP / `frame-ancestors 'none'` | `security(uploads)` + Nginx headers | Unit tests + header scan |
-| DoS / Resource Exhaustion | WebSocket frame flood or huge CRDT payload | WS `maxPayload` (default 1 MiB) + per-socket token bucket + Nginx 12 r/s `/api/` zone | `security(rate-limit)` | k6 / `collab-stress.js` (**not run** — Hub 403) |
-| CSRF & Clickjacking | Cross-site cookie abuse / framing | `SameSite=Lax`, Origin/CSRF header guard, `X-Frame-Options: DENY` | `security(http)` | Automated security check in CI |
-| Supply Chain & Container | Vulnerable deps or root container breakout | `pnpm audit`, Dependabot, Trivy FS scan, non-root `USER node` / nginx uid 101, multi-stage images | `security(supply-chain)` / Dockerfiles | GitHub Actions `security` + `docker` jobs (workflow present; local Hub pulls blocked) |
+| Threat Category           | Attack Vector                                  | Mitigation Implemented                                                                            | Commit / area                          | Verification                                                                          |
+| ------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
+| Broken Access Control     | Viewer sends crafted Yjs binary update over WS | Server-side Yjs frame inspection + role re-check + Redis revocation                               | `security(ws)` / collab RBAC filter    | Unit tests + Playwright (when infra available)                                        |
+| Credential Stuffing       | Brute-force login / token theft                | Argon2id + Redis sliding-window rate limit + refresh-token reuse detection                        | `security(auth)` / rate-limit module   | Supertest (CI job when Hub reachable)                                                 |
+| XSS / Script Injection    | Malicious SVG upload or text payload           | Magic-byte check + Sharp re-encode + DOMPurify + strict CSP / `frame-ancestors 'none'`            | `security(uploads)` + Nginx headers    | Unit tests + header scan                                                              |
+| DoS / Resource Exhaustion | WebSocket frame flood or huge CRDT payload     | WS `maxPayload` (default 1 MiB) + per-socket token bucket + Nginx 12 r/s `/api/` zone             | `security(rate-limit)`                 | k6 / `collab-stress.js` (**not run** — Hub 403)                                       |
+| CSRF & Clickjacking       | Cross-site cookie abuse / framing              | `SameSite=Lax`, Origin/CSRF header guard, `X-Frame-Options: DENY`                                 | `security(http)`                       | Automated security check in CI                                                        |
+| Supply Chain & Container  | Vulnerable deps or root container breakout     | `pnpm audit`, Dependabot, Trivy FS scan, non-root `USER node` / nginx uid 101, multi-stage images | `security(supply-chain)` / Dockerfiles | GitHub Actions `security` + `docker` jobs (workflow present; local Hub pulls blocked) |
 
 Defense-in-depth layers: browser CSP → Nginx edge headers → Nest Helmet/guards →
 WS payload limits → Prisma typed access → non-root containers on an `internal: true`
@@ -256,15 +258,15 @@ shape mutations, and SHA-256 canonical state-hash convergence. Until Hub access 
 restored, treat the following as **design targets / synthetic placeholders**, not
 measured live numbers:
 
-| Metric | Target / synthetic placeholder |
-| --- | --- |
-| Clients | 25 simultaneous WS sessions |
-| Awareness rate | 20 Hz outbound / ≤ 30 Hz design budget |
-| p50 sync latency | < 30 ms (target) |
-| p95 sync latency | < 60 ms (target) |
+| Metric                      | Target / synthetic placeholder             |
+| --------------------------- | ------------------------------------------ |
+| Clients                     | 25 simultaneous WS sessions                |
+| Awareness rate              | 20 Hz outbound / ≤ 30 Hz design budget     |
+| p50 sync latency            | < 30 ms (target)                           |
+| p95 sync latency            | < 60 ms (target)                           |
 | CRDT state-hash convergence | 100% of clients identical (pass criterion) |
-| Peak process RSS / CPU | _record after first successful run_ |
-| DB writes/sec during draw | bounded by 3 s debounce / 15 s ceiling |
+| Peak process RSS / CPU      | _record after first successful run_        |
+| DB writes/sec during draw   | bounded by 3 s debounce / 15 s ceiling     |
 
 ### Production topology
 

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOARD_TYPES,
+  CreateBoardSchema,
   ElementSchema,
   LIMITS,
+  TOOL_IDS,
   canComment,
   canWriteDocument,
   parseElement,
@@ -83,5 +86,12 @@ describe('shared schemas and roles', () => {
   it('exposes protocol limits', () => {
     expect(LIMITS.MAX_WS_FRAME_BYTES).toBe(1024 * 1024);
     expect(LIMITS.CURSOR_HZ).toBe(30);
+  });
+
+  it('creates CODE boards without offering a code canvas tool', () => {
+    expect(BOARD_TYPES).toContain('CODE');
+    expect(TOOL_IDS).not.toContain('code');
+    expect(CreateBoardSchema.parse({ title: 'Snippets', type: 'CODE' }).type).toBe('CODE');
+    expect(() => CreateBoardSchema.parse({ title: 'Bad', type: 'SNIPPET' })).toThrow();
   });
 });

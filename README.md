@@ -17,7 +17,9 @@
 SyncBoard is a production-grade collaborative whiteboard where shared state is a Yjs CRDT, not a
 stream of last-write-wins JSON patches. Stateless NestJS instances, Redis pub/sub fanout, debounced
 PostgreSQL snapshots and a four-layer Konva canvas let dozens of people draw together without
-overwriting each other or stalling the viewport.
+overwriting each other or stalling the viewport. Boards can also be dedicated code boards: a
+full-page collaborative code document with syntax colors, language selection and the same
+share/watch/edit roles.
 
 ![Two cursors collaborating on an architecture diagram](./docs/assets/collaboration-preview.svg)
 

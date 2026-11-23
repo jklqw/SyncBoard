@@ -10,6 +10,15 @@ export const BOARD_TEMPLATES: readonly BoardTemplate[] = [
   'mindmap',
 ];
 
+export type BoardType = 'WHITEBOARD' | 'CODE';
+
+export const BOARD_TYPES: readonly BoardType[] = ['WHITEBOARD', 'CODE'];
+
+/** Y.Doc root names shared by the code-board client and server seeds. */
+export const CODE_TEXT_ROOT = 'code';
+export const CODE_META_ROOT = 'codeMeta';
+export const DEFAULT_CODE_LANGUAGE = 'typescript';
+
 interface TemplateElement {
   id: string;
   type: string;
@@ -63,11 +72,7 @@ function element(
   return base;
 }
 
-function withStyle(
-  item: TemplateElement,
-  fill: string,
-  stroke: string,
-): TemplateElement {
+function withStyle(item: TemplateElement, fill: string, stroke: string): TemplateElement {
   return {
     ...item,
     style: { ...item.style, fill, stroke },
@@ -75,10 +80,26 @@ function withStyle(
 }
 
 function architectureElements(): TemplateElement[] {
-  const client = withStyle(element('rectangle', 80, 160, 200, 110, 'a0', 'Client'), '#FFFFFF', '#18181B');
-  const api = withStyle(element('rectangle', 400, 160, 210, 110, 'a1', 'API Gateway'), '#EFF4FF', '#2563EB');
-  const service = withStyle(element('rectangle', 720, 90, 210, 100, 'a2', 'Service A'), '#FFFFFF', '#18181B');
-  const store = withStyle(element('rectangle', 720, 250, 210, 100, 'a3', 'Database'), '#FFFFFF', '#18181B');
+  const client = withStyle(
+    element('rectangle', 80, 160, 200, 110, 'a0', 'Client'),
+    '#FFFFFF',
+    '#18181B',
+  );
+  const api = withStyle(
+    element('rectangle', 400, 160, 210, 110, 'a1', 'API Gateway'),
+    '#EFF4FF',
+    '#2563EB',
+  );
+  const service = withStyle(
+    element('rectangle', 720, 90, 210, 100, 'a2', 'Service A'),
+    '#FFFFFF',
+    '#18181B',
+  );
+  const store = withStyle(
+    element('rectangle', 720, 250, 210, 100, 'a3', 'Database'),
+    '#FFFFFF',
+    '#18181B',
+  );
   return [
     client,
     api,
@@ -90,9 +111,17 @@ function architectureElements(): TemplateElement[] {
 }
 
 function flowchartElements(): TemplateElement[] {
-  const start = withStyle(element('ellipse', 320, 60, 180, 80, 'b0', 'Start'), '#EFF4FF', '#2563EB');
+  const start = withStyle(
+    element('ellipse', 320, 60, 180, 80, 'b0', 'Start'),
+    '#EFF4FF',
+    '#2563EB',
+  );
   const input = element('rectangle', 320, 200, 180, 80, 'b1', 'Collect input');
-  const decision = withStyle(element('diamond', 310, 340, 200, 100, 'b2', 'Valid?'), '#FFF9EC', '#9A6A4F');
+  const decision = withStyle(
+    element('diamond', 310, 340, 200, 100, 'b2', 'Valid?'),
+    '#FFF9EC',
+    '#9A6A4F',
+  );
   const end = element('ellipse', 320, 500, 180, 80, 'b3', 'Finish');
   return [
     start,
@@ -106,7 +135,11 @@ function flowchartElements(): TemplateElement[] {
 }
 
 function mindmapElements(): TemplateElement[] {
-  const center = withStyle(element('ellipse', 380, 260, 220, 110, 'c0', 'Idea'), '#EFF4FF', '#2563EB');
+  const center = withStyle(
+    element('ellipse', 380, 260, 220, 110, 'c0', 'Idea'),
+    '#EFF4FF',
+    '#2563EB',
+  );
   return [
     center,
     element('rectangle', 80, 100, 180, 70, 'c1', 'Research'),
@@ -152,4 +185,43 @@ export function buildTemplateState(template: BoardTemplate): Uint8Array<ArrayBuf
 /** Empty Y.Doc state used when no template content is available. */
 export function emptyState(): Uint8Array<ArrayBuffer> {
   return Y.encodeStateAsUpdate(new Y.Doc()) as Uint8Array<ArrayBuffer>;
+}
+
+/**
+ * A code board stores one collaborative Y.Text document plus a tiny metadata
+ * map for the language and editable heading. It uses the same Y.Doc as every
+ * other board, so snapshots, offline persistence and the WS bridge work as-is.
+ */
+export function buildCodeBoardState(): Uint8Array<ArrayBuffer> {
+  const doc = new Y.Doc();
+  const text = doc.getText(CODE_TEXT_ROOT);
+  const meta = doc.getMap<string>(CODE_META_ROOT);
+  doc.transact(() => {
+    meta.set('language', DEFAULT_CODE_LANGUAGE);
+    meta.set('title', 'Code board');
+    if (text.length === 0) text.insert(0, '');
+  }, 'code-board-seed');
+  return Y.encodeStateAsUpdate(doc) as Uint8Array<ArrayBuffer>;
+}
+
+/**
+ * Replace the live code roots with a snapshot's roots. Callers wrap this in a
+ * Y.Doc transaction so the text and metadata change reaches clients together.
+ */
+export function copyCodeBoardRoots(target: Y.Doc, source: Y.Doc): void {
+  const targetText = target.getText(CODE_TEXT_ROOT);
+  const sourceText = source.getText(CODE_TEXT_ROOT);
+  if (targetText.toString() !== sourceText.toString()) {
+    if (targetText.length > 0) targetText.delete(0, targetText.length);
+    if (sourceText.length > 0) targetText.insert(0, sourceText.toString());
+  }
+
+  const targetMeta = target.getMap<string>(CODE_META_ROOT);
+  const sourceMeta = source.getMap<string>(CODE_META_ROOT);
+  for (const key of [...targetMeta.keys()]) {
+    if (!sourceMeta.has(key)) targetMeta.delete(key);
+  }
+  sourceMeta.forEach((value, key) => {
+    if (targetMeta.get(key) !== value) targetMeta.set(key, value);
+  });
 }

@@ -14,6 +14,11 @@ enum Role {
   VIEWER
 }
 
+enum BoardType {
+  WHITEBOARD
+  CODE
+}
+
 model User {
   id           String         @id @default(cuid())
   email        String         @unique
@@ -51,6 +56,7 @@ model RefreshToken {
 model Board {
   id           String         @id @default(cuid())
   title        String
+  type         BoardType      @default(WHITEBOARD)
   ownerId      String
   folderName   String?
   isFavorite   Boolean        @default(false)

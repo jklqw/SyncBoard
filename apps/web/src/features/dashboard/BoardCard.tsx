@@ -103,6 +103,7 @@ export function BoardCard({
             {board.title}
           </button>
           <p className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--sb-secondary)' }}>
+            {board.type === 'CODE' ? 'Code board · ' : ''}
             {board.folderName ? `${board.folderName} · ` : ''}
             {formatDate(board.updatedAt)} · {board.role.toLowerCase()}
           </p>

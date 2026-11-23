@@ -1,7 +1,12 @@
 import { useState } from 'react';
-import type { BoardTemplate } from '@syncboard/shared';
+import type { BoardTemplate, BoardType } from '@syncboard/shared';
 import { Button, Modal } from '../../components/ui';
 import { cn } from '../../components/ui/cn';
+
+const BOARD_TYPE_OPTIONS: Array<{ id: BoardType; label: string; hint: string }> = [
+  { id: 'WHITEBOARD', label: 'Whiteboard', hint: 'Shapes, notes and free drawing' },
+  { id: 'CODE', label: 'Code board', hint: 'Share one collaborative code document' },
+];
 
 const TEMPLATES: Array<{ id: BoardTemplate; label: string; hint: string }> = [
   { id: 'blank', label: 'Blank', hint: 'Start from an empty page' },
@@ -13,11 +18,17 @@ const TEMPLATES: Array<{ id: BoardTemplate; label: string; hint: string }> = [
 interface CreateBoardDialogProps {
   open: boolean;
   onClose: () => void;
-  onCreate: (input: { title: string; template: BoardTemplate; folderName: string }) => Promise<void>;
+  onCreate: (input: {
+    title: string;
+    type: BoardType;
+    template: BoardTemplate;
+    folderName: string;
+  }) => Promise<void>;
 }
 
 export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialogProps) {
   const [title, setTitle] = useState('Untitled board');
+  const [type, setType] = useState<BoardType>('WHITEBOARD');
   const [template, setTemplate] = useState<BoardTemplate>('blank');
   const [folderName, setFolderName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,8 +38,14 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
     setBusy(true);
     setError(null);
     try {
-      await onCreate({ title: title.trim() || 'Untitled board', template, folderName: folderName.trim() });
+      await onCreate({
+        title: title.trim() || 'Untitled board',
+        type,
+        template,
+        folderName: folderName.trim(),
+      });
       setTitle('Untitled board');
+      setType('WHITEBOARD');
       setTemplate('blank');
       setFolderName('');
       onClose();
@@ -56,7 +73,9 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
     >
       <div className="flex flex-col gap-4">
         <div>
-          <label className="sb-label" htmlFor="board-title">Title</label>
+          <label className="sb-label" htmlFor="board-title">
+            Title
+          </label>
           <input
             id="board-title"
             className="sb-input"
@@ -66,7 +85,9 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
           />
         </div>
         <div>
-          <label className="sb-label" htmlFor="board-folder">Folder <span className="normal-case tracking-normal">(optional)</span></label>
+          <label className="sb-label" htmlFor="board-folder">
+            Folder <span className="normal-case tracking-normal">(optional)</span>
+          </label>
           <input
             id="board-folder"
             className="sb-input"
@@ -77,21 +98,21 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
           />
         </div>
         <div>
-          <span className="sb-label">Template</span>
+          <span className="sb-label">Board type</span>
           <div className="grid grid-cols-2 gap-2">
-            {TEMPLATES.map((item) => (
+            {BOARD_TYPE_OPTIONS.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                aria-pressed={template === item.id}
-                onClick={() => setTemplate(item.id)}
+                aria-pressed={type === item.id}
+                onClick={() => setType(item.id)}
                 className={cn(
                   'rounded-lg border p-3 text-left transition-colors',
-                  template === item.id ? 'border-[var(--sb-accent)]' : 'hover:bg-[var(--sb-hover)]',
+                  type === item.id ? 'border-[var(--sb-accent)]' : 'hover:bg-[var(--sb-hover)]',
                 )}
                 style={{
-                  borderColor: template === item.id ? 'var(--sb-accent)' : 'var(--sb-line)',
-                  background: template === item.id ? 'var(--sb-accent-soft)' : 'var(--sb-surface)',
+                  borderColor: type === item.id ? 'var(--sb-accent)' : 'var(--sb-line)',
+                  background: type === item.id ? 'var(--sb-accent-soft)' : 'var(--sb-surface)',
                 }}
               >
                 <div className="text-[13px] font-medium">{item.label}</div>
@@ -102,8 +123,46 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
             ))}
           </div>
         </div>
+        {type === 'WHITEBOARD' ? (
+          <div>
+            <span className="sb-label">Template</span>
+            <div className="grid grid-cols-2 gap-2">
+              {TEMPLATES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={template === item.id}
+                  onClick={() => setTemplate(item.id)}
+                  className={cn(
+                    'rounded-lg border p-3 text-left transition-colors',
+                    template === item.id
+                      ? 'border-[var(--sb-accent)]'
+                      : 'hover:bg-[var(--sb-hover)]',
+                  )}
+                  style={{
+                    borderColor: template === item.id ? 'var(--sb-accent)' : 'var(--sb-line)',
+                    background:
+                      template === item.id ? 'var(--sb-accent-soft)' : 'var(--sb-surface)',
+                  }}
+                >
+                  <div className="text-[13px] font-medium">{item.label}</div>
+                  <div className="mt-0.5 text-[11px]" style={{ color: 'var(--sb-secondary)' }}>
+                    {item.hint}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="text-[12px]" style={{ color: 'var(--sb-secondary)' }}>
+            Code boards open a full-page collaborative editor with syntax colors and the same share,
+            watch and edit permissions as whiteboards.
+          </p>
+        )}
         {error ? (
-          <p role="alert" className="text-[12px]" style={{ color: 'var(--sb-danger)' }}>{error}</p>
+          <p role="alert" className="text-[12px]" style={{ color: 'var(--sb-danger)' }}>
+            {error}
+          </p>
         ) : null}
       </div>
     </Modal>

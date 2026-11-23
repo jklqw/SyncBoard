@@ -4,8 +4,12 @@ import type { Role } from './permissions.js';
 export const BOARD_TEMPLATES = ['blank', 'architecture', 'flowchart', 'mindmap'] as const;
 export type BoardTemplate = (typeof BOARD_TEMPLATES)[number];
 
+export const BOARD_TYPES = ['WHITEBOARD', 'CODE'] as const;
+export type BoardType = (typeof BOARD_TYPES)[number];
+
 export const CreateBoardSchema = z.object({
   title: z.string().min(1).max(200).default('Untitled board'),
+  type: z.enum(BOARD_TYPES).default('WHITEBOARD'),
   template: z.enum(BOARD_TEMPLATES).default('blank'),
   folderName: z.string().max(120).nullable().optional(),
 });
@@ -45,6 +49,7 @@ export const WsTicketResponseSchema = z.object({
 export interface BoardSummary {
   id: string;
   title: string;
+  type: BoardType;
   ownerId: string;
   folderName: string | null;
   isFavorite: boolean;

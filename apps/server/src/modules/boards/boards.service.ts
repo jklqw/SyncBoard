@@ -1,13 +1,9 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, Role, type Board, type BoardComment } from '@prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CollabService } from '../collab/collab.service';
-import { emptyState, buildTemplateState } from './templates';
+import { emptyState, buildTemplateState, buildCodeBoardState, type BoardType } from './templates';
 import type {
   BoardFilter,
   BoardQueryDto,
@@ -20,6 +16,7 @@ import type {
 export interface BoardSummary {
   id: string;
   title: string;
+  type: BoardType;
   ownerId: string;
   folderName: string | null;
   isFavorite: boolean;
@@ -44,9 +41,7 @@ function decodeCursor(value: string | undefined): Cursor | null {
   if (!value) return null;
   try {
     const parsed = JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as Cursor;
-    return typeof parsed.u === 'string' && typeof parsed.i === 'string'
-      ? parsed
-      : null;
+    return typeof parsed.u === 'string' && typeof parsed.i === 'string' ? parsed : null;
   } catch {
     return null;
   }
@@ -64,6 +59,7 @@ export class BoardsService {
     return {
       id: board.id,
       title: board.title,
+      type: board.type,
       ownerId: board.ownerId,
       folderName: board.folderName,
       isFavorite: board.isFavorite,
@@ -119,10 +115,7 @@ export class BoardsService {
         where.AND = [
           ...existing,
           {
-            OR: [
-              { updatedAt: { lt: updatedAt } },
-              { updatedAt, id: { lt: cursor.i } },
-            ],
+            OR: [{ updatedAt: { lt: updatedAt } }, { updatedAt, id: { lt: cursor.i } }],
           },
         ];
       }
@@ -139,9 +132,7 @@ export class BoardsService {
     const items = page.map((board) =>
       this.toSummary(
         board,
-        board.ownerId === userId
-          ? Role.OWNER
-          : (memberRole.get(board.id) ?? Role.VIEWER),
+        board.ownerId === userId ? Role.OWNER : (memberRole.get(board.id) ?? Role.VIEWER),
       ),
     );
 
@@ -152,10 +143,13 @@ export class BoardsService {
   }
 
   async create(userId: string, dto: CreateBoardDto): Promise<BoardSummary> {
-    const state = buildTemplateState(dto.template ?? 'blank');
+    const type = dto.type ?? 'WHITEBOARD';
+    const state =
+      type === 'CODE' ? buildCodeBoardState() : buildTemplateState(dto.template ?? 'blank');
     const board = await this.prisma.board.create({
       data: {
         title: dto.title.trim(),
+        type,
         ownerId: userId,
         folderName: dto.folderName?.trim() || null,
         yjsState: new Uint8Array(state),
@@ -175,11 +169,7 @@ export class BoardsService {
     return board;
   }
 
-  async update(
-    boardId: string,
-    dto: UpdateBoardDto,
-    role: Role,
-  ): Promise<BoardSummary> {
+  async update(boardId: string, dto: UpdateBoardDto, role: Role): Promise<BoardSummary> {
     const data: Prisma.BoardUpdateInput = {};
     if (dto.title !== undefined) data.title = dto.title.trim();
     if (dto.folderName !== undefined) {
@@ -207,6 +197,7 @@ export class BoardsService {
     const copy = await this.prisma.board.create({
       data: {
         title: `${board.title} (Copy)`,
+        type: board.type,
         ownerId: userId,
         folderName: board.folderName,
         yjsState: new Uint8Array(state),
@@ -241,15 +232,17 @@ export class BoardsService {
 
   // ---------------------------------------------------------------- comments
 
-  private toComment(comment: BoardComment & {
-    author: {
-      id: string;
-      email: string;
-      username: string;
-      displayName: string;
-      avatarColor: string;
-    };
-  }) {
+  private toComment(
+    comment: BoardComment & {
+      author: {
+        id: string;
+        email: string;
+        username: string;
+        displayName: string;
+        avatarColor: string;
+      };
+    },
+  ) {
     return {
       id: comment.id,
       boardId: comment.boardId,
@@ -284,11 +277,7 @@ export class BoardsService {
     return comments.map((comment) => this.toComment(comment));
   }
 
-  async createComment(
-    boardId: string,
-    authorId: string,
-    dto: CreateCommentDto,
-  ) {
+  async createComment(boardId: string, authorId: string, dto: CreateCommentDto) {
     if (dto.parentId) {
       const parent = await this.prisma.boardComment.findFirst({
         where: { id: dto.parentId, boardId },
@@ -324,11 +313,7 @@ export class BoardsService {
     return result;
   }
 
-  async resolveComment(
-    boardId: string,
-    commentId: string,
-    resolved: boolean,
-  ) {
+  async resolveComment(boardId: string, commentId: string, resolved: boolean) {
     const result = await this.prisma.boardComment.updateMany({
       where: { id: commentId, boardId },
       data: { resolved },
@@ -380,13 +365,13 @@ export class BoardsService {
     }));
   }
 
-  async createSnapshot(
-    boardId: string,
-    createdById: string,
-    dto: CreateSnapshotDto,
-  ) {
+  async createSnapshot(boardId: string, createdById: string, dto: CreateSnapshotDto) {
     const board = await this.findBoardOrThrow(boardId);
-    const state = board.yjsState ? new Uint8Array(board.yjsState) : emptyState();
+    // Writes are debounced; use the live room when somebody is editing so the
+    // snapshot captures what the user actually sees, not the last DB flush.
+    const state =
+      this.collab.captureLiveState(boardId) ??
+      (board.yjsState ? new Uint8Array(board.yjsState) : emptyState());
     const snapshot = await this.prisma.boardSnapshot.create({
       data: {
         boardId,
@@ -423,7 +408,9 @@ export class BoardsService {
     });
     if (!snapshot) throw new NotFoundException('Snapshot not found');
 
-    const currentState = board.yjsState ? new Uint8Array(board.yjsState) : emptyState();
+    const currentState =
+      this.collab.captureLiveState(boardId) ??
+      (board.yjsState ? new Uint8Array(board.yjsState) : emptyState());
     await this.prisma.boardSnapshot.create({
       data: {
         boardId,

@@ -26,6 +26,7 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { RedisService } from '../../common/redis/redis.service';
 import { AuditService } from '../audit/audit.service';
 import { PermissionsService } from '../permissions/permissions.service';
+import { copyCodeBoardRoots } from '../boards/templates';
 import { PersistenceService } from './persistence.service';
 import { classifyYjsMessage, decideYjsMessageAllowance } from './rbac-filter';
 import {
@@ -525,6 +526,15 @@ export class CollabService implements OnModuleDestroy {
 
   // ------------------------------------------------------ server-side writes
 
+  /**
+   * Capture the in-memory room state. Persistence is debounced, so the DB row
+   * can lag behind the document by several seconds; snapshots must not.
+   */
+  captureLiveState(boardId: string): Uint8Array<ArrayBuffer> | null {
+    const room = this.rooms.get(boardId);
+    return room ? (Y.encodeStateAsUpdate(room.doc) as Uint8Array<ArrayBuffer>) : null;
+  }
+
   /** Apply a version-history snapshot to the live room for all connected clients. */
   async replaceBoardState(boardId: string, state: Uint8Array): Promise<boolean> {
     const room = this.rooms.get(boardId);
@@ -549,6 +559,9 @@ export class CollabService implements OnModuleDestroy {
           current.set(key, value);
         }
       });
+      // Code boards keep their document in Y.Text roots instead of `elements`,
+      // so restore those roots with the same snapshot as the canvas shapes.
+      copyCodeBoardRoots(room.doc, snapshotDoc);
     }, 'server-restore');
 
     const framed = encodeSyncStep2(room.doc, before);
