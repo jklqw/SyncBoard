@@ -1,20 +1,12 @@
 import * as Y from 'yjs';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
-import {
-  messageYjsSyncStep1,
-  messageYjsUpdate,
-  readSyncMessage,
-} from 'y-protocols/sync';
+import { messageYjsSyncStep1, messageYjsSyncStep2, messageYjsUpdate } from 'y-protocols/sync';
 
 /** Outer message opcodes (mirrors server MSG_SYNC / MSG_AWARENESS). */
 const messageSync = 0;
 const messageAwareness = 1;
-import {
-  Awareness,
-  applyAwarenessUpdate,
-  encodeAwarenessUpdate,
-} from 'y-protocols/awareness';
+import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from 'y-protocols/awareness';
 import { API_URL } from '../../app/api';
 import { boardsApi } from '../../app/api';
 import { REMOTE_ORIGIN, type ConnectionStatus } from './types';
@@ -42,6 +34,19 @@ function awarenessFrame(update: Uint8Array): Uint8Array {
 
 function awarenessUpdate(awareness: Awareness, clientIds: number[]): Uint8Array {
   return encodeAwarenessUpdate(awareness, clientIds);
+}
+
+/**
+ * Build the reply to a Step1 as a *bare* Yjs update wrapped in one sync frame.
+ * `sync.writeSyncStep2` would add a second sync subtype inside the frame, which
+ * the server would then try to apply as CRDT bytes.
+ */
+export function buildSyncStep2Reply(doc: Y.Doc, stateVector: Uint8Array): Uint8Array | null {
+  const update = Y.encodeStateAsUpdate(doc, stateVector);
+  // Yjs encodes "nothing to send" as the two-byte empty update [0, 0]; avoid
+  // spending a frame on it (the server would just apply a no-op).
+  if (update.byteLength <= 2) return null;
+  return syncFrame(messageYjsSyncStep2, update);
 }
 
 export interface ProviderOptions {
@@ -144,10 +149,19 @@ export class YjsWebSocketProvider {
       while (decoding.hasContent(decoder)) {
         const messageType = decoding.readVarUint(decoder);
         if (messageType === messageSync) {
-          const encoder = encoding.createEncoder();
-          readSyncMessage(decoder, encoder, this.options.doc, REMOTE_ORIGIN);
-          if (encoding.length(encoder) > 1) {
-            this.send(encoding.toUint8Array(encoder));
+          const syncType = decoding.readVarUint(decoder);
+          const payload = decoding.readVarUint8Array(decoder);
+          if (syncType === messageYjsSyncStep1) {
+            // Answer Step1 with the slice of our document the server is missing.
+            // Build the bare Yjs update: writeSyncStep2 would add its own sync
+            // subtype, which wrapped in syncFrame would be read as CRDT bytes.
+            if (this.options.canWrite) {
+              const reply = buildSyncStep2Reply(this.options.doc, payload);
+              if (reply) this.send(reply);
+            }
+          } else {
+            // Step2 / update — read-only clients still need the shared state.
+            Y.applyUpdate(this.options.doc, payload, REMOTE_ORIGIN);
           }
         } else if (messageType === messageAwareness) {
           const update = decoding.readVarUint8Array(decoder);
