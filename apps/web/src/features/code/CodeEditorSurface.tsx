@@ -7,6 +7,13 @@ export interface CodeScrollPosition {
   top: number;
 }
 
+/** Gutter, highlight layer and textarea must share these or the caret drifts. */
+const EDITOR_TYPE = {
+  fontSize: '12px',
+  lineHeight: 1.5,
+  tabSize: 2,
+} as const;
+
 interface CodeEditorSurfaceProps {
   value: string;
   language: string;
@@ -92,8 +99,8 @@ export function CodeEditorSurface({
       <div
         ref={gutterRef}
         aria-hidden="true"
-        className="sb-mono pointer-events-none absolute bottom-0 left-0 top-0 w-11 overflow-hidden border-r border-white/5 p-3 pr-2 text-right text-[12px]"
-        style={{ color: '#6B7280', lineHeight: 1.5 }}
+        className="sb-mono pointer-events-none absolute bottom-0 left-0 top-0 w-11 overflow-hidden border-r border-white/5 p-3 pr-2 text-right"
+        style={{ color: '#6B7280', ...EDITOR_TYPE }}
       >
         {highlighted.map((_line, index) => (
           <div key={index}>{index + 1}</div>
@@ -102,8 +109,8 @@ export function CodeEditorSurface({
       <pre
         ref={highlightRef}
         aria-hidden="true"
-        className="sb-mono pointer-events-none absolute bottom-0 left-11 right-0 top-0 m-0 overflow-hidden whitespace-pre p-3 text-[12px]"
-        style={{ color: '#D4D4D8', lineHeight: 1.5, tabSize: 2 }}
+        className="sb-mono pointer-events-none absolute bottom-0 left-11 right-0 top-0 m-0 overflow-hidden whitespace-pre p-3"
+        style={{ color: '#D4D4D8', ...EDITOR_TYPE }}
       >
         {highlighted.map((tokens, lineIndex) => (
           <span key={lineIndex}>
@@ -118,8 +125,8 @@ export function CodeEditorSurface({
       </pre>
       <textarea
         ref={textareaRef}
-        className="sb-code-input sb-mono absolute bottom-0 left-11 right-0 top-0 h-auto w-auto resize-none overflow-auto border-none bg-transparent p-3 text-[12px] outline-none"
-        style={{ lineHeight: 1.5, tabSize: 2 }}
+        className="sb-code-input sb-mono absolute bottom-0 left-11 right-0 top-0 h-auto w-auto resize-none overflow-auto border-none bg-transparent p-3 outline-none"
+        style={EDITOR_TYPE}
         value={value}
         aria-label={label}
         spellCheck={false}
