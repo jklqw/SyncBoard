@@ -110,6 +110,112 @@ button:disabled {
   background: rgb(37 99 235 / 45%);
 }
 
+/* Rendered Markdown preview (produced by the escaping renderer in features/markdown). */
+.sb-markdown {
+  color: var(--sb-ink);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.sb-markdown > :first-child {
+  margin-top: 0;
+}
+
+.sb-markdown h1,
+.sb-markdown h2,
+.sb-markdown h3,
+.sb-markdown h4,
+.sb-markdown h5,
+.sb-markdown h6 {
+  margin: 1.25rem 0 0.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sb-markdown h1 {
+  font-size: 1.6rem;
+}
+.sb-markdown h2 {
+  font-size: 1.3rem;
+}
+.sb-markdown h3 {
+  font-size: 1.12rem;
+}
+
+.sb-markdown p,
+.sb-markdown ul,
+.sb-markdown ol,
+.sb-markdown blockquote,
+.sb-markdown pre {
+  margin: 0 0 0.75rem;
+}
+
+.sb-markdown ul,
+.sb-markdown ol {
+  padding-left: 1.4rem;
+}
+
+.sb-markdown li + li {
+  margin-top: 0.2rem;
+}
+
+.sb-markdown a {
+  color: var(--sb-accent);
+  text-decoration: underline;
+}
+
+.sb-markdown code {
+  font-family: var(--sb-mono);
+  font-size: 0.9em;
+  background: var(--sb-hover);
+  padding: 0.1rem 0.25rem;
+  border-radius: 4px;
+}
+
+.sb-markdown pre {
+  background: #18181b;
+  color: #d4d4d8;
+  padding: 0.85rem;
+  border-radius: 6px;
+  overflow: auto;
+}
+
+.sb-markdown pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.sb-markdown blockquote {
+  border-left: 2px solid var(--sb-accent);
+  padding-left: 0.85rem;
+  color: var(--sb-secondary);
+}
+
+.sb-markdown img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+.sb-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--sb-line);
+  margin: 1rem 0;
+}
+
+.sb-markdown table {
+  border-collapse: collapse;
+  margin-bottom: 0.75rem;
+}
+
+.sb-markdown th,
+.sb-markdown td {
+  border: 1px solid var(--sb-line);
+  padding: 0.35rem 0.55rem;
+  text-align: left;
+}
+
 .sb-pill {
   display: flex;
   align-items: center;

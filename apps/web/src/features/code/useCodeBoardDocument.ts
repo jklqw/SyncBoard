@@ -18,12 +18,22 @@ export interface CodeBoardDocument {
   setTitle: (next: string) => void;
 }
 
-export function useCodeBoardDocument(canWrite: boolean): CodeBoardDocument {
+export function useCodeBoardDocument(
+  canWrite: boolean,
+  defaults: Pick<CodeDocumentState, 'language' | 'title'> = {
+    language: DEFAULT_CODE_LANGUAGE,
+    title: DEFAULT_CODE_TITLE,
+  },
+): CodeBoardDocument {
   const { doc } = useCollab();
   const text = useMemo(() => doc.getText(CODE_TEXT_ROOT), [doc]);
   const meta = useMemo(() => doc.getMap<string>(CODE_META_ROOT), [doc]);
+  const { language, title } = defaults;
 
-  const read = useCallback(() => readCodeDocument(text, meta), [text, meta]);
+  const read = useCallback(
+    () => readCodeDocument(text, meta, { language, title }),
+    [text, meta, language, title],
+  );
   const [state, setState] = useState<CodeDocumentState>(read);
   const stateRef = useRef(state);
 
@@ -49,10 +59,10 @@ export function useCodeBoardDocument(canWrite: boolean): CodeBoardDocument {
   useEffect(() => {
     if (!canWrite) return;
     doc.transact(() => {
-      if (!meta.has('language')) meta.set('language', DEFAULT_CODE_LANGUAGE);
-      if (!meta.has('title')) meta.set('title', DEFAULT_CODE_TITLE);
+      if (!meta.has('language')) meta.set('language', language);
+      if (!meta.has('title')) meta.set('title', title);
     }, LOCAL_ORIGIN);
-  }, [canWrite, doc, meta]);
+  }, [canWrite, doc, meta, language, title]);
 
   const setText = useCallback(
     (next: string) => {

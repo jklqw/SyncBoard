@@ -4,6 +4,8 @@ export const CODE_TEXT_ROOT = 'code';
 export const CODE_META_ROOT = 'codeMeta';
 export const DEFAULT_CODE_LANGUAGE = 'typescript';
 export const DEFAULT_CODE_TITLE = 'Code board';
+export const DEFAULT_MARKDOWN_LANGUAGE = 'markdown';
+export const DEFAULT_MARKDOWN_TITLE = 'Markdown board';
 
 export interface CodeDocumentState {
   text: string;
@@ -46,10 +48,17 @@ export function applyCodeTextChange(text: Y.Text, before: string, after: string)
   if (edit.inserted.length > 0) text.insert(edit.prefix, edit.inserted);
 }
 
-export function readCodeDocument(text: Y.Text, meta: Y.Map<string>): CodeDocumentState {
+export function readCodeDocument(
+  text: Y.Text,
+  meta: Y.Map<string>,
+  defaults: Pick<CodeDocumentState, 'language' | 'title'> = {
+    language: DEFAULT_CODE_LANGUAGE,
+    title: DEFAULT_CODE_TITLE,
+  },
+): CodeDocumentState {
   return {
     text: text.toString(),
-    language: String(meta.get('language') ?? DEFAULT_CODE_LANGUAGE),
-    title: String(meta.get('title') ?? DEFAULT_CODE_TITLE),
+    language: String(meta.get('language') ?? defaults.language),
+    title: String(meta.get('title') ?? defaults.title),
   };
 }

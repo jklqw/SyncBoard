@@ -6,6 +6,7 @@ import { cn } from '../../components/ui/cn';
 const BOARD_TYPE_OPTIONS: Array<{ id: BoardType; label: string; hint: string }> = [
   { id: 'WHITEBOARD', label: 'Whiteboard', hint: 'Shapes, notes and free drawing' },
   { id: 'CODE', label: 'Code board', hint: 'Share one collaborative code document' },
+  { id: 'MARKDOWN', label: 'Markdown', hint: 'Write with a live rendered preview' },
 ];
 
 const TEMPLATES: Array<{ id: BoardTemplate; label: string; hint: string }> = [
@@ -99,7 +100,7 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
         </div>
         <div>
           <span className="sb-label">Board type</span>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {BOARD_TYPE_OPTIONS.map((item) => (
               <button
                 key={item.id}
@@ -155,8 +156,9 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
           </div>
         ) : (
           <p className="text-[12px]" style={{ color: 'var(--sb-secondary)' }}>
-            Code boards open a full-page collaborative editor with syntax colors and the same share,
-            watch and edit permissions as whiteboards.
+            {type === 'CODE'
+              ? 'Code boards open a full-page collaborative editor with syntax colors and the same share, watch and edit permissions as whiteboards.'
+              : 'Markdown boards show source and a live preview to editors; viewers and watch links see only the rendered document.'}
           </p>
         )}
         {error ? (

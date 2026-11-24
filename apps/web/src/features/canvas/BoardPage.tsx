@@ -7,6 +7,7 @@ import { useToolStore } from '../../stores/useToolStore';
 import { useUiStore } from '../../stores/useUiStore';
 import { CollabProvider, useCollab } from '../collab/CollabProvider';
 import { CodeBoardWorkspace } from '../code/CodeBoardWorkspace';
+import { MarkdownBoardWorkspace } from '../markdown/MarkdownBoardWorkspace';
 import { ShareModal } from '../dashboard/ShareModal';
 import { BoardChrome } from './BoardChrome';
 import { CanvasStage } from './CanvasStage';
@@ -143,6 +144,8 @@ export function BoardPage() {
     <CollabProvider boardId={board.id} role={board.role} watching={watching}>
       {board.type === 'CODE' ? (
         <CodeBoardWorkspace board={board} watching={watching} onBoardChange={setBoard} />
+      ) : board.type === 'MARKDOWN' ? (
+        <MarkdownBoardWorkspace board={board} watching={watching} onBoardChange={setBoard} />
       ) : (
         <BoardWorkspace board={board} watching={watching} onBoardChange={setBoard} />
       )}
