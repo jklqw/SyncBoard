@@ -36,16 +36,16 @@ Implement the complete **SyncBoard** production-grade collaborative whiteboard d
 ## Git state (as of 2026-11-25 end of session)
 
 ```
+0715c47 fix(code): stop caret advancing twice
 141301b feat(markdown): support sanitized HTML, math and tables
+14c13e2 docs(memory): record advanced markdown verification
 d0cbc0c docs(memory): record running test server
 dbfc999 docs(memory): record markdown boards and caret verification
 964990e feat(markdown): add collaborative board with live preview
-43ce85a feat(boards): add MARKDOWN board type and seeds
-72bd5d4 fix(code): align editor caret with highlighted text
 ```
 
 Worktree is clean after these commits. All checks green: `pnpm lint`, `pnpm typecheck`,
-`pnpm build`, `pnpm test` (12 shared + 14 web + 4 server unit tests), and Prettier check on all
+`pnpm build`, `pnpm test` (12 shared + 17 web + 4 server unit tests), and Prettier check on all
 changed source/docs files. Local migrations applied against the Podman Postgres:
 `20261123000000_add_board_type` and `20261123010000_add_markdown_board_type`.
 
@@ -89,6 +89,7 @@ fbfa8c7 chore(repo): initialize pnpm Turborepo workspace, git hygiene, and env t
 | 2026-11-23 | code boards                  | done                          | Five commits (`0a1a53e`, `2f268a3`, `06d7f7c`, `32dd4a1`, `2506f11`). `CODE` is a first-class `BoardType`: dedicated full-page collaborative `Y.Text` document with language/title metadata, tokenizer colors, copy, comments, version history, share/watch/edit roles and scroll-follow presentation. Legacy `code` canvas elements still render/edit but the tool, shortcut and factory creation path are gone. Fixed Step2 sync reply framing (`MSG_SYNC` envelope) that caused a reconnect/join loop, and swallowed comment-load errors on anonymous watch links. Headless Chrome verified: creation, 3019 chars with four token colors, second-tab sync, scroll follow (600 → 1200), snapshot save/restore, watch read-only banner, no Code tool on whiteboards, zero page exceptions. `pnpm lint/typecheck/build/test` green (12 shared + 8 web + 3 server). |
 | 2026-11-24 | markdown/caret               | done                          | Three commits (`72bd5d4`, `43ce85a`, `964990e`). Fixed caret drift: the unlayered `font: inherit` form reset forced the textarea to 14px over a 12px highlight layer; gutter, `<pre>` and textarea now share one `EDITOR_TYPE` inline style object (12px/18px/tab 2/padding 12px). Added first-class `MARKDOWN` board type with seeded `code`/`codeMeta` Yjs roots. Writers get split source + live sanitized preview; viewers/watch links see rendered output only. Headless Chrome verified: identical textarea/pre/gutter computed typography, Markdown headings/emphasis/lists/quotes/links render with no scripts, anonymous watch link hides the source editor and disables Present. `pnpm lint/typecheck/build/test` green (12 shared + 11 web + 4 server).                                                                                                 |
 | 2026-11-25 | markdown/pro                 | done                          | Commit `141301b`. Markdown boards now support allowlisted raw HTML (DOMPurify with a safe inline-style subset), `$inline$`/`$$display$$` math with an escape-safe TeX subset, and GFM tables. KaTeX could not be installed: npm registry metadata timed out, so the dependency-free renderer handles fractions, radicals, scripts, Greek letters and common operators. Headless Chrome verified writer preview and anonymous watch link: `<mark>`, table alignment, inline exponent, display fraction/sqrt, safe `style="color: red"`, zero script elements and no page exceptions. `pnpm lint/typecheck/build/test` green (12 shared + 14 web + 4 server).                                                                                                                                                                                                        |
+| 2026-11-25 | caret double-step            | done                          | Commit `0715c47`. Root cause of the extra character jump: the layout effect that shifts the caret for remote CRDT edits also ran for local keystrokes after the browser had already advanced the native caret. `CodeEditorSurface` now records locally emitted text and skips those updates; when a remote edit arrives with a local one, the shift is computed from the local value. Added `caretAfterValueChange` regression tests. Headless Chrome verified middle/start/end/consecutive typing in both Markdown and Code boards with zero page exceptions. All checks green (12 shared + 17 web + 4 server).                                                                                                                                                                                                                                                   |
 
 ## Architecture decisions (ADRs)
 
@@ -159,6 +160,9 @@ git log --oneline
    `$inline$`/`$$display$$` math and GFM tables. KaTeX installation was blocked by registry
    timeouts, so math uses a dependency-safe renderer. Live writer/watch verification and all
    unit/build checks are green. Still open: supertest integration and Docker E2E/load runs.
+9. DONE 2026-11-25: fixed the extra-character caret jump in Markdown and Code boards. Local
+   keystrokes no longer pass through the remote-CRDT caret shift; regression tests and live
+   Chrome typing checks are green. Still open: supertest integration and Docker E2E/load runs.
 
 ### Status note — docs/docker (2026-11-21, infra/docs agent)
 
