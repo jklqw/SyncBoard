@@ -166,6 +166,12 @@ git log --oneline
 
 ## Runtime verification (2026-11-22)
 
+- **Test server running (2026-11-25):** API on `http://localhost:3000/api/v1` (process
+  `node --require ts-node/register src/main.ts`, env `/tmp/opencode/server.env`), web dev server on
+  `http://localhost:5173/`. Dependencies are Podman containers `memoir-postgres` (`localhost:5433`)
+  and `memoir-redis` (`localhost:6380`, password `memoir_redis_password`). `/api/v1/health`,
+  `/api/v1/health/ready` and `prisma migrate status` are green (postgres/redis ok, 3 migrations
+  applied). Use `curl http://localhost:3000/api/v1/health/ready` before any browser test.
 - Docker Hub/quay/ghcr all return 403 in this environment and Docker Desktop daemon is not running.
   Workaround used: downloaded Fedora RPMs with `dnf download` (no root needed), extracted to
   `/tmp/opencode/runtime` with `rpm2cpio | cpio -idmu`, and ran:
