@@ -273,7 +273,7 @@ export function MarkdownBoardWorkspace({
 
       <p className="px-5 pb-3 text-[11px]" style={{ color: 'var(--sb-secondary)' }}>
         {canWrite
-          ? 'Edits are shared live with everyone who has access. Viewers and watch links see only the rendered document.'
+          ? 'Markdown, safe HTML, $inline$ math and $$display$$ math render live here. Edits are shared with everyone who has access.'
           : 'You are viewing the rendered document. Grant edit access to change the Markdown source.'}
       </p>
 
