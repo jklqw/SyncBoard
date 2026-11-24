@@ -17,6 +17,7 @@ enum Role {
 enum BoardType {
   WHITEBOARD
   CODE
+  MARKDOWN
 }
 
 model User {

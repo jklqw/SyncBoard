@@ -88,10 +88,12 @@ describe('shared schemas and roles', () => {
     expect(LIMITS.CURSOR_HZ).toBe(30);
   });
 
-  it('creates CODE boards without offering a code canvas tool', () => {
+  it('creates CODE and MARKDOWN boards without offering a code canvas tool', () => {
     expect(BOARD_TYPES).toContain('CODE');
+    expect(BOARD_TYPES).toContain('MARKDOWN');
     expect(TOOL_IDS).not.toContain('code');
     expect(CreateBoardSchema.parse({ title: 'Snippets', type: 'CODE' }).type).toBe('CODE');
+    expect(CreateBoardSchema.parse({ title: 'Notes', type: 'MARKDOWN' }).type).toBe('MARKDOWN');
     expect(() => CreateBoardSchema.parse({ title: 'Bad', type: 'SNIPPET' })).toThrow();
   });
 });

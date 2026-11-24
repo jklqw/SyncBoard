@@ -10,14 +10,15 @@ export const BOARD_TEMPLATES: readonly BoardTemplate[] = [
   'mindmap',
 ];
 
-export type BoardType = 'WHITEBOARD' | 'CODE';
+export type BoardType = 'WHITEBOARD' | 'CODE' | 'MARKDOWN';
 
-export const BOARD_TYPES: readonly BoardType[] = ['WHITEBOARD', 'CODE'];
+export const BOARD_TYPES: readonly BoardType[] = ['WHITEBOARD', 'CODE', 'MARKDOWN'];
 
-/** Y.Doc root names shared by the code-board client and server seeds. */
+/** Y.Doc root names shared by the code/markdown clients and server seeds. */
 export const CODE_TEXT_ROOT = 'code';
 export const CODE_META_ROOT = 'codeMeta';
 export const DEFAULT_CODE_LANGUAGE = 'typescript';
+export const DEFAULT_MARKDOWN_LANGUAGE = 'markdown';
 
 interface TemplateElement {
   id: string;
@@ -201,6 +202,22 @@ export function buildCodeBoardState(): Uint8Array<ArrayBuffer> {
     meta.set('title', 'Code board');
     if (text.length === 0) text.insert(0, '');
   }, 'code-board-seed');
+  return Y.encodeStateAsUpdate(doc) as Uint8Array<ArrayBuffer>;
+}
+
+/**
+ * Markdown boards reuse the code roots (same snapshot/offline/WS path) but
+ * seed the markdown language so the client renders a live preview.
+ */
+export function buildMarkdownBoardState(): Uint8Array<ArrayBuffer> {
+  const doc = new Y.Doc();
+  const text = doc.getText(CODE_TEXT_ROOT);
+  const meta = doc.getMap<string>(CODE_META_ROOT);
+  doc.transact(() => {
+    meta.set('language', DEFAULT_MARKDOWN_LANGUAGE);
+    meta.set('title', 'Markdown board');
+    if (text.length === 0) text.insert(0, '');
+  }, 'markdown-board-seed');
   return Y.encodeStateAsUpdate(doc) as Uint8Array<ArrayBuffer>;
 }
 

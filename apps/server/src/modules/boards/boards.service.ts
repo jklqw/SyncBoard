@@ -3,7 +3,13 @@ import { Prisma, Role, type Board, type BoardComment } from '@prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CollabService } from '../collab/collab.service';
-import { emptyState, buildTemplateState, buildCodeBoardState, type BoardType } from './templates';
+import {
+  emptyState,
+  buildTemplateState,
+  buildCodeBoardState,
+  buildMarkdownBoardState,
+  type BoardType,
+} from './templates';
 import type {
   BoardFilter,
   BoardQueryDto,
@@ -145,7 +151,11 @@ export class BoardsService {
   async create(userId: string, dto: CreateBoardDto): Promise<BoardSummary> {
     const type = dto.type ?? 'WHITEBOARD';
     const state =
-      type === 'CODE' ? buildCodeBoardState() : buildTemplateState(dto.template ?? 'blank');
+      type === 'CODE'
+        ? buildCodeBoardState()
+        : type === 'MARKDOWN'
+          ? buildMarkdownBoardState()
+          : buildTemplateState(dto.template ?? 'blank');
     const board = await this.prisma.board.create({
       data: {
         title: dto.title.trim(),

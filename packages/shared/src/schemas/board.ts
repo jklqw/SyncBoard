@@ -4,7 +4,7 @@ import type { Role } from './permissions.js';
 export const BOARD_TEMPLATES = ['blank', 'architecture', 'flowchart', 'mindmap'] as const;
 export type BoardTemplate = (typeof BOARD_TEMPLATES)[number];
 
-export const BOARD_TYPES = ['WHITEBOARD', 'CODE'] as const;
+export const BOARD_TYPES = ['WHITEBOARD', 'CODE', 'MARKDOWN'] as const;
 export type BoardType = (typeof BOARD_TYPES)[number];
 
 export const CreateBoardSchema = z.object({

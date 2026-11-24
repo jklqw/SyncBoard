@@ -72,7 +72,7 @@ export const boardsApi = {
       body: {
         title: input.title,
         type: input.type,
-        template: input.type === 'CODE' ? 'blank' : input.template,
+        template: input.type === 'WHITEBOARD' ? input.template : 'blank',
         ...(input.folderName ? { folderName: input.folderName } : {}),
       },
     });
