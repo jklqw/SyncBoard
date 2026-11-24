@@ -6,12 +6,12 @@
  * it reaches `dangerouslySetInnerHTML`, so a shared document cannot inject
  * scripts, event handlers or unsafe URLs into another viewer's board.
  *
- * Math uses `$inline$` and `$$display$$` delimiters and is rendered with a
- * small, escape-safe TeX subset (fractions, radicals, scripts, Greek letters
- * and common operators).
+ * Math uses `$inline$` and `$$display$$` delimiters and is rendered by KaTeX
+ * before the whole fragment is sanitized.
  */
 
 import DOMPurify from 'isomorphic-dompurify';
+import katex from 'katex';
 
 export function escapeHtml(text: string): string {
   return text
@@ -97,7 +97,7 @@ if (!styleHookRegistered) {
 
 const SANITIZE_CONFIG = {
   USE_PROFILES: { html: true, mathMl: true },
-  ADD_ATTR: ['aria-hidden', 'encoding', 'rel', 'target'],
+  ADD_ATTR: ['aria-hidden', 'encoding', 'rel', 'target', 'xmlns'],
   FORBID_TAGS: [
     'base',
     'button',
@@ -126,318 +126,26 @@ const SANITIZE_CONFIG = {
   ],
 };
 
-const MATH_SYMBOLS: Record<string, string> = {
-  alpha: 'α',
-  beta: 'β',
-  gamma: 'γ',
-  delta: 'δ',
-  epsilon: 'ε',
-  varepsilon: 'ε',
-  zeta: 'ζ',
-  eta: 'η',
-  theta: 'θ',
-  vartheta: 'ϑ',
-  iota: 'ι',
-  kappa: 'κ',
-  lambda: 'λ',
-  mu: 'μ',
-  nu: 'ν',
-  xi: 'ξ',
-  pi: 'π',
-  varpi: 'ϖ',
-  rho: 'ρ',
-  varrho: 'ϱ',
-  sigma: 'σ',
-  varsigma: 'ς',
-  tau: 'τ',
-  upsilon: 'υ',
-  phi: 'φ',
-  varphi: 'φ',
-  chi: 'χ',
-  psi: 'ψ',
-  omega: 'ω',
-  Gamma: 'Γ',
-  Delta: 'Δ',
-  Theta: 'Θ',
-  Lambda: 'Λ',
-  Xi: 'Ξ',
-  Pi: 'Π',
-  Sigma: 'Σ',
-  Upsilon: 'Υ',
-  Phi: 'Φ',
-  Psi: 'Ψ',
-  Omega: 'Ω',
-  times: '×',
-  div: '÷',
-  pm: '±',
-  mp: '∓',
-  cdot: '⋅',
-  ast: '∗',
-  star: '⋆',
-  circ: '∘',
-  bullet: '•',
-  leq: '≤',
-  le: '≤',
-  geq: '≥',
-  ge: '≥',
-  neq: '≠',
-  ne: '≠',
-  approx: '≈',
-  sim: '∼',
-  equiv: '≡',
-  propto: '∝',
-  ll: '≪',
-  gg: '≫',
-  infty: '∞',
-  partial: '∂',
-  nabla: '∇',
-  forall: '∀',
-  exists: '∃',
-  nexists: '∄',
-  emptyset: '∅',
-  varnothing: '∅',
-  sum: '∑',
-  prod: '∏',
-  int: '∫',
-  iint: '∬',
-  oint: '∮',
-  lim: 'lim',
-  log: 'log',
-  ln: 'ln',
-  exp: 'exp',
-  sin: 'sin',
-  cos: 'cos',
-  tan: 'tan',
-  to: '→',
-  rightarrow: '→',
-  leftarrow: '←',
-  leftrightarrow: '↔',
-  mapsto: '↦',
-  implies: '⇒',
-  iff: '⇔',
-  in: '∈',
-  notin: '∉',
-  subset: '⊂',
-  supset: '⊃',
-  subseteq: '⊆',
-  supseteq: '⊇',
-  cup: '∪',
-  cap: '∩',
-  setminus: '∖',
-  angle: '∠',
-  perp: '⊥',
-  parallel: '∥',
-  degree: '°',
-  prime: '′',
-  ell: 'ℓ',
-  hbar: 'ℏ',
-  Re: 'ℜ',
-  Im: 'ℑ',
-  aleph: 'ℵ',
-  ldots: '…',
-  cdots: '⋯',
-  vdots: '⋮',
-  ddots: '⋱',
-  quad: '&nbsp;&nbsp;',
-  qquad: '&nbsp;&nbsp;&nbsp;&nbsp;',
-  ',': '&thinsp;',
-  ';': '&thinsp;',
-  '!': '',
-  ' ': '&nbsp;',
-};
-
-type MathToken =
-  | { type: 'text'; value: string }
-  | { type: 'command'; name: string }
-  | { type: 'open' }
-  | { type: 'close' }
-  | { type: 'script'; marker: '^' | '_' }
-  | { type: 'space' };
-
-function tokenizeMath(source: string): MathToken[] {
-  const tokens: MathToken[] = [];
-  let buffer = '';
-  const flush = (): void => {
-    if (buffer) tokens.push({ type: 'text', value: buffer });
-    buffer = '';
-  };
-
-  for (let index = 0; index < source.length; index += 1) {
-    const char = source.charAt(index);
-    if (char === '\\') {
-      flush();
-      const next = source.charAt(index + 1);
-      if (!next) {
-        tokens.push({ type: 'text', value: '\\' });
-        break;
-      }
-      if (/[A-Za-z]/.test(next)) {
-        let name = next;
-        index += 1;
-        while (/[A-Za-z]/.test(source[index + 1] ?? '')) {
-          name += source[index + 1];
-          index += 1;
-        }
-        tokens.push({ type: 'command', name });
-      } else {
-        tokens.push({
-          type: 'text',
-          value: MATH_SYMBOLS[next] ?? escapeHtml(next),
-        });
-        index += 1;
-      }
-      continue;
-    }
-    if (char === '{') {
-      flush();
-      tokens.push({ type: 'open' });
-      continue;
-    }
-    if (char === '}') {
-      flush();
-      tokens.push({ type: 'close' });
-      continue;
-    }
-    if (char === '^' || char === '_') {
-      flush();
-      tokens.push({ type: 'script', marker: char });
-      continue;
-    }
-    if (/\s/.test(char)) {
-      flush();
-      tokens.push({ type: 'space' });
-      continue;
-    }
-    buffer += char;
-  }
-  flush();
-  return tokens;
-}
-
-/** Render a constrained TeX expression as styled, escaped HTML. */
-function renderExpression(source: string): string {
-  const tokens = tokenizeMath(source);
-  let position = 0;
-
-  const readLiteralGroup = (): string => {
-    if (tokens[position]?.type !== 'open') return readAtom();
-    position += 1;
-    let depth = 1;
-    let html = '';
-    while (position < tokens.length && depth > 0) {
-      const token = tokens[position];
-      if (!token) break;
-      position += 1;
-      if (token.type === 'open') {
-        depth += 1;
-        html += '{';
-      } else if (token.type === 'close') {
-        depth -= 1;
-        if (depth > 0) html += '}';
-      } else if (token.type === 'text') {
-        html += token.value;
-      } else if (token.type === 'space') {
-        html += ' ';
-      } else if (token.type === 'script') {
-        html += token.marker;
-      }
-    }
-    return html;
-  };
-
-  const readCommand = (name: string): string => {
-    const symbol = MATH_SYMBOLS[name];
-    if (symbol) return symbol;
-    switch (name) {
-      case 'frac':
-      case 'dfrac':
-      case 'tfrac': {
-        const numerator = readGroup();
-        const denominator = readGroup();
-        return `<span class="sb-math-frac"><span class="sb-math-num">${numerator}</span><span class="sb-math-den">${denominator}</span></span>`;
-      }
-      case 'sqrt': {
-        const radicand = readGroup();
-        return `<span class="sb-math-sqrt"><span class="sb-math-radical">√</span><span class="sb-math-radicand">${radicand}</span></span>`;
-      }
-      case 'text':
-      case 'mathrm':
-      case 'mbox':
-        return `<span class="sb-math-text">${readLiteralGroup()}</span>`;
-      case 'mathbf':
-        return `<strong>${readGroup()}</strong>`;
-      case 'mathit':
-        return `<em>${readGroup()}</em>`;
-      case 'overline':
-        return `<span class="sb-math-overline">${readGroup()}</span>`;
-      case 'hat':
-        return `<span class="sb-math-accent">^</span>${readGroup()}`;
-      case 'vec':
-        return `<span class="sb-math-accent">→</span>${readGroup()}`;
-      case 'left':
-      case 'right':
-      case 'displaystyle':
-      case 'textstyle':
-        return '';
-      default:
-        return `<span class="sb-math-command">\\${escapeHtml(name)}</span>`;
-    }
-  };
-
-  function readGroup(): string {
-    if (tokens[position]?.type !== 'open') return readAtom();
-    position += 1;
-    let html = '';
-    while (position < tokens.length && tokens[position]?.type !== 'close') {
-      html += readAtomWithScripts();
-    }
-    if (tokens[position]?.type === 'close') position += 1;
-    return html;
-  }
-
-  function readAtom(): string {
-    const token = tokens[position];
-    if (!token) return '';
-    position += 1;
-    if (token.type === 'text') return token.value;
-    if (token.type === 'space') return '&nbsp;';
-    if (token.type === 'command') return readCommand(token.name);
-    if (token.type === 'script') return '';
-    return readGroupBody();
-  }
-
-  function readGroupBody(): string {
-    let html = '';
-    while (position < tokens.length && tokens[position]?.type !== 'close') {
-      html += readAtomWithScripts();
-    }
-    if (tokens[position]?.type === 'close') position += 1;
-    return html;
-  }
-
-  function readAtomWithScripts(): string {
-    let html = readAtom();
-    while (true) {
-      const scriptToken = tokens[position];
-      if (scriptToken?.type !== 'script') break;
-      const marker = scriptToken.marker;
-      position += 1;
-      const script = readAtom();
-      html += marker === '^' ? `<sup>${script}</sup>` : `<sub>${script}</sub>`;
-    }
-    return html;
-  }
-
-  let html = '';
-  while (position < tokens.length) html += readAtomWithScripts();
-  return html;
-}
+type MathPlaceholder = (expression: string, display: boolean) => string;
 
 function renderMath(expression: string, display: boolean): string {
-  const inner = renderExpression(expression.trim());
+  const inner = katex.renderToString(expression.trim(), {
+    displayMode: display,
+    throwOnError: false,
+    strict: 'ignore',
+    trust: false,
+    output: 'htmlAndMathml',
+    errorColor: '#b91c1c',
+  });
   return display
-    ? `<div class="sb-math-block"><span class="sb-math-tex">${inner}</span></div>`
-    : `<span class="sb-math-inline"><span class="sb-math-tex">${inner}</span></span>`;
+    ? `<div class="sb-math-block">${inner}</div>`
+    : `<span class="sb-math-inline">${inner}</span>`;
+}
+
+function mathMarkerFor(source: string): string {
+  let marker = 'SYNCBOARD_MATH_';
+  while (source.includes(marker)) marker += '_';
+  return marker;
 }
 
 function isWordChar(char: string | undefined): boolean {
@@ -493,7 +201,7 @@ const INLINE_HTML_TAGS = new Set([
 ]);
 const HTML_TAG = /^<\/?([A-Za-z][A-Za-z0-9-]*)\b[^<>]*>/;
 
-function inline(source: string, depth = 0): string {
+function inline(source: string, math: MathPlaceholder, depth = 0): string {
   if (depth > 3) return escapeHtml(source);
   let result = '';
   let index = 0;
@@ -505,7 +213,7 @@ function inline(source: string, depth = 0): string {
     if (marker === '_') {
       if (isWordChar(source[index - 1]) || isWordChar(source[end + marker.length])) return false;
     }
-    result += `<${tag}>${inline(source.slice(index + marker.length, end), depth + 1)}</${tag}>`;
+    result += `<${tag}>${inline(source.slice(index + marker.length, end), math, depth + 1)}</${tag}>`;
     index = end + marker.length;
     return true;
   };
@@ -527,6 +235,24 @@ function inline(source: string, depth = 0): string {
       continue;
     }
 
+    if (source.startsWith('\\[', index)) {
+      const end = source.indexOf('\\]', index + 2);
+      if (end > index + 2) {
+        result += math(source.slice(index + 2, end), true);
+        index = end + 2;
+        continue;
+      }
+    }
+
+    if (source.startsWith('\\(', index)) {
+      const end = source.indexOf('\\)', index + 2);
+      if (end > index + 2) {
+        result += math(source.slice(index + 2, end), false);
+        index = end + 2;
+        continue;
+      }
+    }
+
     if (source[index] === '\\' && source[index + 1] === '$') {
       result += '$';
       index += 2;
@@ -544,8 +270,8 @@ function inline(source: string, depth = 0): string {
             : escapeHtml(link.label);
         } else {
           result += url
-            ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${inline(link.label, depth + 1)}</a>`
-            : inline(link.label, depth + 1);
+            ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${inline(link.label, math, depth + 1)}</a>`
+            : inline(link.label, math, depth + 1);
         }
         index = link.end;
         continue;
@@ -555,7 +281,7 @@ function inline(source: string, depth = 0): string {
     if (source.startsWith('$$', index)) {
       const end = source.indexOf('$$', index + 2);
       if (end > index + 2) {
-        result += renderMath(source.slice(index + 2, end), true);
+        result += math(source.slice(index + 2, end), true);
         index = end + 2;
         continue;
       }
@@ -574,7 +300,7 @@ function inline(source: string, depth = 0): string {
         }
       }
       if (end > index + 1) {
-        result += renderMath(source.slice(index + 1, end), false);
+        result += math(source.slice(index + 1, end), false);
         index = end + 1;
         continue;
       }
@@ -597,7 +323,10 @@ const HEADING = /^\s*(#{1,6})\s+(.*)$/;
 const QUOTE = /^\s*>\s?/;
 const UNORDERED = /^\s*[-*+]\s+(.*)$/;
 const ORDERED = /^\s*\d+[.)]\s+(.*)$/;
-const MATH_BLOCK = /^\s*\$\$/;
+function isMathBlockLine(line: string): boolean {
+  const trimmed = line.trim();
+  return trimmed.startsWith('$$') || trimmed.startsWith('\\[');
+}
 const HTML_BLOCK =
   /^\s*<\/?(?:address|article|aside|blockquote|caption|center|dd|details|dialog|div|dl|dt|fieldset|figcaption|figure|footer|h[1-6]|header|hgroup|hr|li|main|menu|nav|ol|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul)\b/i;
 const TABLE_SEPARATOR = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/;
@@ -611,7 +340,7 @@ function lineAt(lines: string[], index: number): string {
 function startsBlock(line: string): boolean {
   return (
     FENCE.test(line) ||
-    MATH_BLOCK.test(line) ||
+    isMathBlockLine(line) ||
     HTML_BLOCK.test(line) ||
     RULE.test(line) ||
     HEADING.test(line) ||
@@ -639,7 +368,23 @@ function tableAlignment(spec: string): string {
 
 /** Render a Markdown board document to a sanitized HTML fragment. */
 export function renderMarkdown(source: string): string {
-  const lines = source.replace(/\r\n?/g, '\n').split('\n');
+  const normalized = source.replace(/\r\n?/g, '\n');
+  const marker = mathMarkerFor(normalized);
+  const mathFragments: string[] = [];
+  const math: MathPlaceholder = (expression, display) => {
+    const token = `${marker}${mathFragments.length}__`;
+    mathFragments.push(renderMath(expression, display));
+    return token;
+  };
+  const html = renderMarkdownBlocks(normalized.split('\n'), math);
+  const sanitized = DOMPurify.sanitize(html, SANITIZE_CONFIG);
+  return mathFragments.reduce(
+    (result, fragment, index) => result.replace(`${marker}${index}__`, fragment),
+    sanitized,
+  );
+}
+
+function renderMarkdownBlocks(lines: string[], math: MathPlaceholder): string {
   const blocks: string[] = [];
   let index = 0;
 
@@ -650,28 +395,32 @@ export function renderMarkdown(source: string): string {
       continue;
     }
 
-    if (MATH_BLOCK.test(line)) {
-      const first = line.trim();
-      const closing = first.indexOf('$$', 2);
-      if (closing !== -1) {
-        blocks.push(renderMath(first.slice(2, closing), true));
+    if (isMathBlockLine(line)) {
+      const trimmed = line.trim();
+      const opener = trimmed.startsWith('$$') ? '$$' : '\\[';
+      const closer = opener === '$$' ? '$$' : '\\]';
+      const afterOpener = trimmed.slice(opener.length);
+      const inlineClose = afterOpener.indexOf(closer);
+      if (afterOpener.trim() && inlineClose !== -1) {
+        blocks.push(math(afterOpener.slice(0, inlineClose), true));
         index += 1;
         continue;
       }
-      const body = [first.slice(2)];
+
+      const body = afterOpener.trim() ? [afterOpener] : [];
       index += 1;
       while (index < lines.length) {
-        const next = lineAt(lines, index);
-        const end = next.indexOf('$$');
-        if (end !== -1) {
-          body.push(next.slice(0, end));
+        const next = lineAt(lines, index).trim();
+        if (next === closer || next.endsWith(closer)) {
+          const beforeClose = next === closer ? '' : next.slice(0, -closer.length);
+          if (beforeClose.trim()) body.push(beforeClose);
           index += 1;
           break;
         }
-        body.push(next);
+        body.push(lineAt(lines, index));
         index += 1;
       }
-      blocks.push(renderMath(body.join('\n'), true));
+      blocks.push(math(body.join('\n'), true));
       continue;
     }
 
@@ -713,7 +462,7 @@ export function renderMarkdown(source: string): string {
     const heading = HEADING.exec(line);
     if (heading) {
       const level = heading[1]?.length ?? 0;
-      blocks.push(`<h${level}>${inline(heading[2] ?? '')}</h${level}>`);
+      blocks.push(`<h${level}>${inline(heading[2] ?? '', math)}</h${level}>`);
       index += 1;
       continue;
     }
@@ -724,7 +473,7 @@ export function renderMarkdown(source: string): string {
         quoted.push(lineAt(lines, index).replace(QUOTE, ''));
         index += 1;
       }
-      blocks.push(`<blockquote>${renderMarkdown(quoted.join('\n'))}</blockquote>`);
+      blocks.push(`<blockquote>${renderMarkdownBlocks(quoted, math)}</blockquote>`);
       continue;
     }
 
@@ -740,7 +489,7 @@ export function renderMarkdown(source: string): string {
         .map((cell, position) => {
           const alignment = tableAlignment(alignments[position] ?? '');
           const attribute = alignment ? ` class="${alignment}"` : '';
-          return `<th${attribute}>${inline(cell)}</th>`;
+          return `<th${attribute}>${inline(cell, math)}</th>`;
         })
         .join('');
       const rows: string[] = [];
@@ -755,7 +504,7 @@ export function renderMarkdown(source: string): string {
             .map((_header, position) => {
               const alignment = tableAlignment(alignments[position] ?? '');
               const attribute = alignment ? ` class="${alignment}"` : '';
-              return `<td${attribute}>${inline(cells[position] ?? '')}</td>`;
+              return `<td${attribute}>${inline(cells[position] ?? '', math)}</td>`;
             })
             .join('')}</tr>`,
         );
@@ -774,7 +523,7 @@ export function renderMarkdown(source: string): string {
       while (index < lines.length) {
         const item = matcher.exec(lineAt(lines, index));
         if (!item) break;
-        items.push(`<li>${inline(item[1] ?? '')}</li>`);
+        items.push(`<li>${inline(item[1] ?? '', math)}</li>`);
         index += 1;
       }
       blocks.push(`<${tag}>${items.join('')}</${tag}>`);
@@ -791,8 +540,8 @@ export function renderMarkdown(source: string): string {
       paragraph.push(lineAt(lines, index));
       index += 1;
     }
-    blocks.push(`<p>${paragraph.map(inline).join('<br>')}</p>`);
+    blocks.push(`<p>${paragraph.map((entry) => inline(entry, math)).join('<br>')}</p>`);
   }
 
-  return DOMPurify.sanitize(blocks.join('\n'), SANITIZE_CONFIG);
+  return blocks.join('\n');
 }

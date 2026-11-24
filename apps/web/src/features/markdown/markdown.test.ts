@@ -40,22 +40,47 @@ describe('renderMarkdown', () => {
     expect(html).not.toContain('<script');
   });
 
-  it('renders inline and display math with common TeX constructs', () => {
+  it('renders full TeX math with KaTeX layout intact', () => {
     const html = renderMarkdown(
       'Euler: $e^{i\\pi}+1=0$.\n\n$$\\frac{a}{b}+\\sqrt{x} \\leq \\infty$$',
     );
-    expect(html).toContain('<span class="sb-math-inline">');
-    expect(html).toContain('<sup>iπ</sup>');
-    expect(html).toContain('π');
-    expect(html).toContain('<div class="sb-math-block">');
-    expect(html).toContain('<span class="sb-math-frac">');
-    expect(html).toContain('<span class="sb-math-sqrt">');
-    expect(html).toContain('≤');
-    expect(html).toContain('∞');
+    expect(html).toContain('<span class="sb-math-inline"><span class="katex">');
+    expect(html).toContain('<div class="sb-math-block"><span class="katex-display">');
+    expect(html).toContain('class="mfrac"');
+    expect(html).toContain('class="mord sqrt"');
+    expect(html).toContain('class="frac-line"');
+    expect(html).toContain('height:');
+    expect(html).toContain('\\frac{a}{b}+\\sqrt{x} \\leq \\infty');
+    expect(html).not.toContain('sb-math-frac');
 
     const inlineDisplay = renderMarkdown('Value $$x^2$$ here');
     expect(inlineDisplay).toContain('<div class="sb-math-block">');
-    expect(inlineDisplay).toContain('<sup>2</sup>');
+    expect(inlineDisplay).toContain('class="katex-display"');
+  });
+
+  it('supports Obsidian-style delimiters and multiline blocks', () => {
+    const html = renderMarkdown(
+      'Inline \\(\\sum_{i=1}^{n} i\\) and then:\n\n\\[\n\\int_0^1 x^2\\,dx\n\\]\n\n$$\n\\begin{matrix}1 & 2 \\\\ 3 & 4\n\\end{matrix}\n$$',
+    );
+    expect(html.match(/class="sb-math-inline"/g)).toHaveLength(1);
+    expect(html.match(/class="sb-math-block"/g)).toHaveLength(2);
+    expect(html).toContain('\\sum_{i=1}^{n} i');
+    expect(html).toContain('\\int_0^1 x^2\\,dx');
+    expect(html).toContain('\\begin{matrix}');
+    expect(html).toContain('class="mtable"');
+  });
+
+  it('does not let literal placeholder text become rendered math', () => {
+    const html = renderMarkdown('SYNCBOARD_MATH_0__');
+    expect(html).toContain('SYNCBOARD_MATH_0__');
+    expect(html).not.toContain('class="katex"');
+  });
+
+  it('renders untrusted TeX commands without creating links or handlers', () => {
+    const html = renderMarkdown('$\\href{javascript:alert(1)}{click}$');
+    expect(html).toContain('class="katex"');
+    expect(html).not.toContain('href="javascript:');
+    expect(html).not.toContain('onclick=');
   });
 
   it('renders GFM tables with alignment classes', () => {

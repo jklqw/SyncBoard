@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import 'katex/dist/katex.min.css';
 import { ChevronLeft, Copy, Eye, History, MessageCircle, Presentation, Share2 } from 'lucide-react';
 import type { BoardSummary, Role } from '@syncboard/shared';
 import { boardsApi } from '../../app/api';
@@ -273,7 +274,7 @@ export function MarkdownBoardWorkspace({
 
       <p className="px-5 pb-3 text-[11px]" style={{ color: 'var(--sb-secondary)' }}>
         {canWrite
-          ? 'Markdown, safe HTML, $inline$ math and $$display$$ math render live here. Edits are shared with everyone who has access.'
+          ? 'Markdown, safe HTML and full TeX (KaTeX) math render live here. Use $inline$, $$display$$, \\(inline\\) or \\[display\\]. Edits are shared with everyone who has access.'
           : 'You are viewing the rendered document. Grant edit access to change the Markdown source.'}
       </p>
 
