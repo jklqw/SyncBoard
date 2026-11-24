@@ -36,6 +36,7 @@ Implement the complete **SyncBoard** production-grade collaborative whiteboard d
 ## Git state (as of 2026-11-25 end of session)
 
 ```
+f134873 feat(markdown): render math with full KaTeX support
 0715c47 fix(code): stop caret advancing twice
 141301b feat(markdown): support sanitized HTML, math and tables
 14c13e2 docs(memory): record advanced markdown verification
@@ -45,7 +46,7 @@ dbfc999 docs(memory): record markdown boards and caret verification
 ```
 
 Worktree is clean after these commits. All checks green: `pnpm lint`, `pnpm typecheck`,
-`pnpm build`, `pnpm test` (12 shared + 17 web + 4 server unit tests), and Prettier check on all
+`pnpm build`, `pnpm test` (12 shared + 20 web + 4 server unit tests), and Prettier check on all
 changed source/docs files. Local migrations applied against the Podman Postgres:
 `20261123000000_add_board_type` and `20261123010000_add_markdown_board_type`.
 
@@ -90,6 +91,7 @@ fbfa8c7 chore(repo): initialize pnpm Turborepo workspace, git hygiene, and env t
 | 2026-11-24 | markdown/caret               | done                          | Three commits (`72bd5d4`, `43ce85a`, `964990e`). Fixed caret drift: the unlayered `font: inherit` form reset forced the textarea to 14px over a 12px highlight layer; gutter, `<pre>` and textarea now share one `EDITOR_TYPE` inline style object (12px/18px/tab 2/padding 12px). Added first-class `MARKDOWN` board type with seeded `code`/`codeMeta` Yjs roots. Writers get split source + live sanitized preview; viewers/watch links see rendered output only. Headless Chrome verified: identical textarea/pre/gutter computed typography, Markdown headings/emphasis/lists/quotes/links render with no scripts, anonymous watch link hides the source editor and disables Present. `pnpm lint/typecheck/build/test` green (12 shared + 11 web + 4 server).                                                                                                 |
 | 2026-11-25 | markdown/pro                 | done                          | Commit `141301b`. Markdown boards now support allowlisted raw HTML (DOMPurify with a safe inline-style subset), `$inline$`/`$$display$$` math with an escape-safe TeX subset, and GFM tables. KaTeX could not be installed: npm registry metadata timed out, so the dependency-free renderer handles fractions, radicals, scripts, Greek letters and common operators. Headless Chrome verified writer preview and anonymous watch link: `<mark>`, table alignment, inline exponent, display fraction/sqrt, safe `style="color: red"`, zero script elements and no page exceptions. `pnpm lint/typecheck/build/test` green (12 shared + 14 web + 4 server).                                                                                                                                                                                                        |
 | 2026-11-25 | caret double-step            | done                          | Commit `0715c47`. Root cause of the extra character jump: the layout effect that shifts the caret for remote CRDT edits also ran for local keystrokes after the browser had already advanced the native caret. `CodeEditorSurface` now records locally emitted text and skips those updates; when a remote edit arrives with a local one, the shift is computed from the local value. Added `caretAfterValueChange` regression tests. Headless Chrome verified middle/start/end/consecutive typing in both Markdown and Code boards with zero page exceptions. All checks green (12 shared + 17 web + 4 server).                                                                                                                                                                                                                                                   |
+| 2026-11-25 | full KaTeX math              | done                          | Commit `f134873`. Replaced the limited custom TeX subset with KaTeX 0.16.22 (dependency added manually via direct tarball because pnpm metadata resolution hangs; lockfile delta is 19 lines). Fractions, radicals, matrices, scripts and the full TeX grammar now render properly. Added dollar delimiters plus Obsidian-style `\(`/`\[` and multiline display blocks. KaTeX output uses collision-safe placeholders so DOMPurify sanitizes user HTML without stripping KaTeX layout styles, and `trust: false` blocks unsafe commands. Headless Chrome verified writer and anonymous watch views: KaTeX font loaded, fraction rule present, nonzero rectangles for fractions/radicals/matrices, zero scripts and zero page exceptions. All checks green (12 shared + 20 web + 4 server).                                                                         |
 
 ## Architecture decisions (ADRs)
 
@@ -156,13 +158,18 @@ git log --oneline
    writer source/preview and rendered-only viewer/watch UI. Verified with headless Chrome against
    local Podman Postgres (`localhost:5433`) and Redis (`localhost:6380`); all checks green.
    Still open: supertest integration and Docker-based E2E/load runs (Docker Hub 403).
-8. DONE 2026-11-25: made Markdown previews more professional with sanitized HTML, TeX-style
-   `$inline$`/`$$display$$` math and GFM tables. KaTeX installation was blocked by registry
-   timeouts, so math uses a dependency-safe renderer. Live writer/watch verification and all
+8. DONE 2026-11-25: made Markdown previews more professional with sanitized HTML, math and GFM
+   tables. Initial KaTeX installation was blocked by registry timeouts, so the first pass used a
+   dependency-safe TeX subset; superseded by item 10. Live writer/watch verification and all
    unit/build checks are green. Still open: supertest integration and Docker E2E/load runs.
 9. DONE 2026-11-25: fixed the extra-character caret jump in Markdown and Code boards. Local
    keystrokes no longer pass through the remote-CRDT caret shift; regression tests and live
    Chrome typing checks are green. Still open: supertest integration and Docker E2E/load runs.
+10. DONE 2026-11-25: replaced the TeX subset with full KaTeX rendering, including Obsidian-style
+    delimiters and multiline math blocks. KaTeX HTML is inserted after DOMPurify via collision-safe
+    placeholders so its layout styles survive while user HTML remains sanitized. Live writer/watch
+    verification confirms fraction rules, radicals, matrices and loaded KaTeX fonts; all checks are
+    green. Still open: supertest integration and Docker E2E/load runs.
 
 ### Status note — docs/docker (2026-11-21, infra/docs agent)
 
