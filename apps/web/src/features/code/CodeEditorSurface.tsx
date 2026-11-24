@@ -1,10 +1,46 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ChangeEvent,
+  type RefObject,
+} from 'react';
 import { cn } from '../../components/ui/cn';
 import { CODE_TOKEN_COLORS, tokenizeCode } from '../canvas/utils/codeHighlight';
 
 export interface CodeScrollPosition {
   left: number;
   top: number;
+}
+
+/** Map a native caret through a text change. Local edits are already positioned by the browser. */
+export function caretAfterValueChange(
+  baseline: string,
+  next: string,
+  caret: number,
+  locallyInitiated = false,
+): number {
+  if (locallyInitiated || baseline === next) return caret;
+
+  let prefix = 0;
+  const minLength = Math.min(baseline.length, next.length);
+  while (prefix < minLength && baseline[prefix] === next[prefix]) prefix += 1;
+  let suffix = 0;
+  while (
+    suffix < minLength - prefix &&
+    baseline[baseline.length - 1 - suffix] === next[next.length - 1 - suffix]
+  ) {
+    suffix += 1;
+  }
+
+  const beforeTail = baseline.length - suffix;
+  const afterTail = next.length - suffix;
+  return caret <= prefix
+    ? caret
+    : caret >= beforeTail
+      ? afterTail + (caret - beforeTail)
+      : afterTail;
 }
 
 /** Gutter, highlight layer and textarea must share these or the caret drifts. */
@@ -46,6 +82,7 @@ export function CodeEditorSurface({
   const highlightRef = useRef<HTMLPreElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
   const lastValue = useRef(value);
+  const localEditValue = useRef<string | null>(null);
 
   const highlighted = useMemo(() => tokenizeCode(value, language), [value, language]);
 
@@ -54,29 +91,21 @@ export function CodeEditorSurface({
   }, [autoFocus, readOnly]);
 
   // Remote CRDT edits change `value` behind the textarea's back. Shift the
-  // caret by the same delta so typing does not jump to the end.
+  // caret for those edits only: for local keystrokes the browser has already
+  // advanced the native caret, and shifting again moves it one extra character.
   useLayoutEffect(() => {
     const textarea = textareaRef.current;
     const before = lastValue.current;
+    const localValue = localEditValue.current;
     lastValue.current = value;
+    localEditValue.current = null;
     if (!textarea || document.activeElement !== textarea || before === value) return;
+    if (localValue === value) return;
 
-    let prefix = 0;
-    const minLength = Math.min(before.length, value.length);
-    while (prefix < minLength && before[prefix] === value[prefix]) prefix += 1;
-    let suffix = 0;
-    while (
-      suffix < minLength - prefix &&
-      before[before.length - 1 - suffix] === value[value.length - 1 - suffix]
-    ) {
-      suffix += 1;
-    }
-
-    const beforeTail = before.length - suffix;
-    const afterTail = value.length - suffix;
-    const caret = textarea.selectionStart;
-    const nextCaret =
-      caret <= prefix ? caret : caret >= beforeTail ? afterTail + (caret - beforeTail) : afterTail;
+    // A local keystroke may have been followed by a remote edit before React
+    // rendered. Compare from the local value so only the remote delta shifts.
+    const baseline = localValue ?? before;
+    const nextCaret = caretAfterValueChange(baseline, value, textarea.selectionStart);
     textarea.setSelectionRange(nextCaret, nextCaret);
   }, [value]);
 
@@ -89,6 +118,12 @@ export function CodeEditorSurface({
     }
     if (gutterRef.current) gutterRef.current.scrollTop = textarea.scrollTop;
     onScroll?.({ left: textarea.scrollLeft, top: textarea.scrollTop });
+  };
+
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>): void => {
+    const next = event.target.value;
+    localEditValue.current = next;
+    onChange?.(next);
   };
 
   return (
@@ -135,7 +170,7 @@ export function CodeEditorSurface({
         autoCapitalize="off"
         autoComplete="off"
         autoCorrect="off"
-        onChange={(event) => onChange?.(event.target.value)}
+        onChange={handleChange}
         onScroll={syncScroll}
       />
     </div>
