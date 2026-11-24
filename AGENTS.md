@@ -33,20 +33,21 @@ Implement the complete **SyncBoard** production-grade collaborative whiteboard d
 - Never commit secrets; only `.env.example` with placeholders.
 - Update this file before handing off or ending a long session so the next agent can continue.
 
-## Git state (as of 2026-11-23 end of session)
+## Git state (as of 2026-11-24 end of session)
 
 ```
+964990e feat(markdown): add collaborative board with live preview
+43ce85a feat(boards): add MARKDOWN board type and seeds
+72bd5d4 fix(code): align editor caret with highlighted text
+e6502cd docs(memory): record CODE board implementation and verification
 2506f11 fix(collab): tolerate anonymous comment loads
 32dd4a1 fix(collab): frame sync step2 replies with MSG_SYNC
-06d7f7c refactor(canvas): remove code snippet tool from whiteboards
-2f268a3 feat(code): add collaborative full-page code board
-0a1a53e feat(boards): add dedicated CODE board type
-153ccd1 docs(memory): record syntax, presence and presentation verification
 ```
 
 Worktree is clean after these commits. All checks green: `pnpm lint`, `pnpm typecheck`,
-`pnpm build`, `pnpm test` (12 shared + 8 web + 3 server unit tests), and Prettier check on all
-changed source/docs files. Local Postgres migration `20261123000000_add_board_type` applied.
+`pnpm build`, `pnpm test` (12 shared + 11 web + 4 server unit tests), and Prettier check on all
+changed source/docs files. Local migrations applied against the Podman Postgres:
+`20261123000000_add_board_type` and `20261123010000_add_markdown_board_type`.
 
 ## Git state (historical, 2026-11-21 evening)
 
@@ -86,6 +87,7 @@ fbfa8c7 chore(repo): initialize pnpm Turborepo workspace, git hygiene, and env t
 | 2026-11-22 | canvas/share                 | done                          | Three commits (`86b244d`, `8959338`, `016b0a6`). Root cause of typing/move-disappearance found: `upsertElements` iterated an unintegrated `Y.Map`, which reports no keys, so every update erased all element fields. Replaced with plain encoded field objects + stale empty-map cleanup. Also restored selected-shape handlers/focus, added finite transform guards, bounded WebP inline image fallback when MinIO is unavailable, collaborative code blocks, no-login watch links with watcher cursors/selections/avatars hidden, explicit edit grants for registered users, and live role-upgrade frames. Browser-verified sticky/code typing, rectangle move persistence, image fallback, watch link read-only UI, edit-grant UI + API membership, and WS `role_upgraded` frame. `pnpm lint/typecheck/build/test` all green.                                   |
 | 2026-11-22 | syntax/presence/presentation | done                          | Three commits (`a18884a`, `dfc5ab4`, `747c7cc`). Added dependency-free code tokenizer + token colors for on-canvas code and the transparent editor overlay; client stops broadcasting viewer cursors and the server strips `cursor`/selection and stamps the authenticated role into awareness frames; presenting now publishes the current camera in the same awareness frame and followers apply it immediately (including when both tabs use the same account). Live Chrome verified: editor shows all five palette colors with hidden textarea text and canvas pixels match the palette; raw WS viewer state arrives as `role: VIEWER` with no cursor and empty selection; owner zoom 146% → viewer 146% and `Following` true immediately after Present. `pnpm lint/typecheck/build/test` all green (11 shared + 3 web + 1 server tests).                      |
 | 2026-11-23 | code boards                  | done                          | Five commits (`0a1a53e`, `2f268a3`, `06d7f7c`, `32dd4a1`, `2506f11`). `CODE` is a first-class `BoardType`: dedicated full-page collaborative `Y.Text` document with language/title metadata, tokenizer colors, copy, comments, version history, share/watch/edit roles and scroll-follow presentation. Legacy `code` canvas elements still render/edit but the tool, shortcut and factory creation path are gone. Fixed Step2 sync reply framing (`MSG_SYNC` envelope) that caused a reconnect/join loop, and swallowed comment-load errors on anonymous watch links. Headless Chrome verified: creation, 3019 chars with four token colors, second-tab sync, scroll follow (600 → 1200), snapshot save/restore, watch read-only banner, no Code tool on whiteboards, zero page exceptions. `pnpm lint/typecheck/build/test` green (12 shared + 8 web + 3 server). |
+| 2026-11-24 | markdown/caret               | done                          | Three commits (`72bd5d4`, `43ce85a`, `964990e`). Fixed caret drift: the unlayered `font: inherit` form reset forced the textarea to 14px over a 12px highlight layer; gutter, `<pre>` and textarea now share one `EDITOR_TYPE` inline style object (12px/18px/tab 2/padding 12px). Added first-class `MARKDOWN` board type with seeded `code`/`codeMeta` Yjs roots. Writers get split source + live sanitized preview; viewers/watch links see rendered output only. Headless Chrome verified: identical textarea/pre/gutter computed typography, Markdown headings/emphasis/lists/quotes/links render with no scripts, anonymous watch link hides the source editor and disables Present. `pnpm lint/typecheck/build/test` green (12 shared + 11 web + 4 server).                                                                                                 |
 
 ## Architecture decisions (ADRs)
 
@@ -147,6 +149,10 @@ git log --oneline
    `CODE` board type (Y.Text document, shared tokenizer, share/watch roles, presentation
    scroll-follow, snapshots). Legacy `code` elements still render/edit; no creation path remains.
    Committed as five focused commits (`0a1a53e`…`2506f11`). Browser and unit verification green.
+   Still open: supertest integration and Docker-based E2E/load runs (Docker Hub 403).
+7. DONE 2026-11-24: fixed code-board caret drift and added `MARKDOWN` boards with split
+   writer source/preview and rendered-only viewer/watch UI. Verified with headless Chrome against
+   local Podman Postgres (`localhost:5433`) and Redis (`localhost:6380`); all checks green.
    Still open: supertest integration and Docker-based E2E/load runs (Docker Hub 403).
 
 ### Status note — docs/docker (2026-11-21, infra/docs agent)
