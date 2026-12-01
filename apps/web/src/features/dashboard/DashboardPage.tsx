@@ -114,10 +114,7 @@ export function DashboardPage() {
   async function rename(board: BoardSummary): Promise<void> {
     const value = window.prompt('Board title', board.title);
     if (value === null || value.trim() === '' || value.trim() === board.title) return;
-    await mutate(
-      () => boardsApi.update(board.id, { title: value.trim() }),
-      'Board renamed',
-    );
+    await mutate(() => boardsApi.update(board.id, { title: value.trim() }), 'Board renamed');
   }
 
   return (
@@ -182,9 +179,14 @@ export function DashboardPage() {
 
         <div className="px-7 py-6">
           {error ? (
-            <div className="sb-panel mb-5 flex items-center justify-between gap-4 p-4 text-[13px]" role="alert">
+            <div
+              className="sb-panel mb-5 flex items-center justify-between gap-4 p-4 text-[13px]"
+              role="alert"
+            >
               <span style={{ color: 'var(--sb-danger)' }}>{error}</span>
-              <Button size="sm" onClick={() => void load()}>Retry</Button>
+              <Button size="sm" onClick={() => void load()}>
+                Retry
+              </Button>
             </div>
           ) : null}
 
@@ -228,7 +230,9 @@ export function DashboardPage() {
                         await load();
                         navigate(`/board/${copy.id}`);
                       } catch (cause) {
-                        showToast(cause instanceof Error ? cause.message : 'Could not duplicate board.');
+                        showToast(
+                          cause instanceof Error ? cause.message : 'Could not duplicate board.',
+                        );
                       }
                     }}
                     onRemove={(item) =>
@@ -256,7 +260,10 @@ export function DashboardPage() {
           )}
         </div>
 
-        <footer className="flex items-center gap-3 px-7 pb-6 pt-2 text-[11px]" style={{ color: 'var(--sb-muted)' }}>
+        <footer
+          className="flex items-center gap-3 px-7 pb-6 pt-2 text-[11px]"
+          style={{ color: 'var(--sb-muted)' }}
+        >
           <Badge>Tip</Badge>
           <span>Press ⌘K to search · Hover a card for options</span>
         </footer>

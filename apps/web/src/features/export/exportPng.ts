@@ -13,18 +13,15 @@ export function boundsForElements(elements: CanvasElement[], padding = 48) {
     return { minX: 0, minY: 0, maxX: 800, maxY: 600 };
   }
   const first = getElementBounds(elements[0]!);
-  const bounds = elements.slice(1).reduce(
-    (acc, element) => {
-      const next = getElementBounds(element);
-      return {
-        minX: Math.min(acc.minX, next.minX),
-        minY: Math.min(acc.minY, next.minY),
-        maxX: Math.max(acc.maxX, next.maxX),
-        maxY: Math.max(acc.maxY, next.maxY),
-      };
-    },
-    first,
-  );
+  const bounds = elements.slice(1).reduce((acc, element) => {
+    const next = getElementBounds(element);
+    return {
+      minX: Math.min(acc.minX, next.minX),
+      minY: Math.min(acc.minY, next.minY),
+      maxX: Math.max(acc.maxX, next.maxX),
+      maxY: Math.max(acc.maxY, next.maxY),
+    };
+  }, first);
   return {
     minX: bounds.minX - padding,
     minY: bounds.minY - padding,

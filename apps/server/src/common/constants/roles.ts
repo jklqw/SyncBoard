@@ -9,10 +9,7 @@ export const ROLE_RANK: Record<Role, number> = {
   VIEWER: 0,
 };
 
-export function roleAtLeast(
-  actual: Role | null | undefined,
-  required: Role,
-): boolean {
+export function roleAtLeast(actual: Role | null | undefined, required: Role): boolean {
   if (!actual) return false;
   return ROLE_RANK[actual] >= ROLE_RANK[required];
 }

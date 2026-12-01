@@ -87,7 +87,11 @@ export function Sidebar({
                 'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors',
                 active ? 'font-medium' : 'hover:bg-[var(--sb-hover)]',
               )}
-              style={active ? { background: 'var(--sb-accent-soft)', color: 'var(--sb-accent)' } : { color: 'var(--sb-secondary)' }}
+              style={
+                active
+                  ? { background: 'var(--sb-accent-soft)', color: 'var(--sb-accent)' }
+                  : { color: 'var(--sb-secondary)' }
+              }
             >
               <Icon size={16} strokeWidth={1.8} />
               {item.label}
@@ -96,10 +100,16 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="mt-7 px-2.5 text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--sb-muted)' }}>
+      <div
+        className="mt-7 px-2.5 text-[10px] font-semibold uppercase tracking-[0.1em]"
+        style={{ color: 'var(--sb-muted)' }}
+      >
         Folders
       </div>
-      <div className="mt-2 flex flex-col gap-0.5 sb-scroll" style={{ maxHeight: '34vh', overflowY: 'auto' }}>
+      <div
+        className="mt-2 flex flex-col gap-0.5 sb-scroll"
+        style={{ maxHeight: '34vh', overflowY: 'auto' }}
+      >
         {folders.length === 0 ? (
           <p className="px-2.5 py-1 text-[12px]" style={{ color: 'var(--sb-muted)' }}>
             No folders yet
@@ -114,7 +124,11 @@ export function Sidebar({
                 'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13px]',
                 folder === name ? 'font-medium' : 'hover:bg-[var(--sb-hover)]',
               )}
-              style={folder === name ? { background: 'var(--sb-accent-soft)', color: 'var(--sb-accent)' } : { color: 'var(--sb-secondary)' }}
+              style={
+                folder === name
+                  ? { background: 'var(--sb-accent-soft)', color: 'var(--sb-accent)' }
+                  : { color: 'var(--sb-secondary)' }
+              }
             >
               <FolderClosed size={15} strokeWidth={1.8} />
               <span className="truncate">{name}</span>
@@ -123,8 +137,16 @@ export function Sidebar({
         )}
       </div>
 
-      <div className="mt-auto flex items-center gap-2 border-t pt-4" style={{ borderColor: 'var(--sb-line)' }}>
-        <Avatar name={user?.displayName ?? 'User'} color={user?.avatarColor} size={30} presence="online" />
+      <div
+        className="mt-auto flex items-center gap-2 border-t pt-4"
+        style={{ borderColor: 'var(--sb-line)' }}
+      >
+        <Avatar
+          name={user?.displayName ?? 'User'}
+          color={user?.avatarColor}
+          size={30}
+          presence="online"
+        />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[12px] font-medium">{user?.displayName}</div>
           <div className="truncate text-[11px]" style={{ color: 'var(--sb-secondary)' }}>
@@ -137,9 +159,18 @@ export function Sidebar({
           className="sb-icon-btn sb-icon-btn--sm"
           onClick={toggleTheme}
         >
-          {theme === 'light' ? <Moon size={15} strokeWidth={1.8} /> : <Sun size={15} strokeWidth={1.8} />}
+          {theme === 'light' ? (
+            <Moon size={15} strokeWidth={1.8} />
+          ) : (
+            <Sun size={15} strokeWidth={1.8} />
+          )}
         </button>
-        <button type="button" aria-label="Sign out" className="sb-icon-btn sb-icon-btn--sm" onClick={() => void logout()}>
+        <button
+          type="button"
+          aria-label="Sign out"
+          className="sb-icon-btn sb-icon-btn--sm"
+          onClick={() => void logout()}
+        >
           <LogOut size={15} strokeWidth={1.8} />
         </button>
       </div>

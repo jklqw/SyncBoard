@@ -34,10 +34,10 @@ export class BoardRoleGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const required = this.reflector.getAllAndOverride<Role | undefined>(
-      BOARD_ROLE_METADATA,
-      [context.getHandler(), context.getClass()],
-    );
+    const required = this.reflector.getAllAndOverride<Role | undefined>(BOARD_ROLE_METADATA, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     if (!required) return true;
 
     const req = context.switchToHttp().getRequest<Request>();
@@ -45,11 +45,7 @@ export class BoardRoleGuard implements CanActivate {
     const boardId = extractBoardId(req);
     if (!boardId) throw new BadRequestException('Board id is required');
 
-    const role = await this.permissions.getRole(
-      user.id,
-      boardId,
-      extractShareToken(req),
-    );
+    const role = await this.permissions.getRole(user.id, boardId, extractShareToken(req));
     if (!roleAtLeast(role, required)) {
       throw new ForbiddenException('Insufficient board permissions');
     }

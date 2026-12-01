@@ -29,10 +29,7 @@ export class UploadsController {
       limits: { fileSize: UPLOAD_MAX_BYTES, files: 1 },
     }),
   )
-  upload(
-    @Param('boardId') boardId: string,
-    @UploadedFile() file: Express.Multer.File | undefined,
-  ) {
+  upload(@Param('boardId') boardId: string, @UploadedFile() file: Express.Multer.File | undefined) {
     if (!file) {
       throw new BadRequestException('Missing file — send multipart field "file"');
     }

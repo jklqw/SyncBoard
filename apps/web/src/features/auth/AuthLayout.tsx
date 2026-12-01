@@ -23,7 +23,13 @@ export function AuthLayout({
       <div className="absolute right-5 top-5">
         <IconButton
           label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-          icon={theme === 'light' ? <Moon size={17} strokeWidth={1.8} /> : <Sun size={17} strokeWidth={1.8} />}
+          icon={
+            theme === 'light' ? (
+              <Moon size={17} strokeWidth={1.8} />
+            ) : (
+              <Sun size={17} strokeWidth={1.8} />
+            )
+          }
           onClick={toggleTheme}
           tooltip={false}
         />
@@ -31,7 +37,11 @@ export function AuthLayout({
 
       <div className="grid w-full max-w-[900px] gap-12 md:grid-cols-[1fr_380px] md:items-center">
         <div className="hidden md:block">
-          <Link to="/" className="inline-flex items-center gap-2.5 no-underline" style={{ color: 'inherit' }}>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2.5 no-underline"
+            style={{ color: 'inherit' }}
+          >
             <span
               className="flex h-8 w-8 items-center justify-center rounded-[9px] border text-[15px] font-semibold"
               style={{ borderColor: 'var(--sb-line-strong)', background: 'var(--sb-surface)' }}
@@ -46,9 +56,12 @@ export function AuthLayout({
           >
             A quiet place to think together.
           </h2>
-          <p className="mt-4 max-w-[400px] text-[14px] leading-relaxed" style={{ color: 'var(--sb-secondary)' }}>
-            Conflict-free collaboration on an infinite architectural canvas. Draw, connect, discuss —
-            every edit converges, even offline.
+          <p
+            className="mt-4 max-w-[400px] text-[14px] leading-relaxed"
+            style={{ color: 'var(--sb-secondary)' }}
+          >
+            Conflict-free collaboration on an infinite architectural canvas. Draw, connect, discuss
+            — every edit converges, even offline.
           </p>
           <div className="mt-9 flex flex-wrap gap-2">
             <span className="sb-badge">CRDT sync</span>

@@ -7,12 +7,7 @@ import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { API_PREFIX } from './common/constants/limits';
-import {
-  ENV,
-  parseCorsOrigins,
-  toWsOrigin,
-  type Env,
-} from './common/config/env.schema';
+import { ENV, parseCorsOrigins, toWsOrigin, type Env } from './common/config/env.schema';
 
 function buildHelmet(env: Env) {
   const webOrigins = parseCorsOrigins(env.CORS_ORIGIN);

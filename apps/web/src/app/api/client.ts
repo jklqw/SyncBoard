@@ -120,8 +120,13 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
 
   const parsed = await parseBody(response);
   if (!response.ok) {
-    const code = typeof parsed === 'object' && parsed !== null ? (parsed as ErrorBody).code ?? null : null;
-    throw new ApiError(messageFrom(parsed, `Request failed (${response.status})`), response.status, code);
+    const code =
+      typeof parsed === 'object' && parsed !== null ? ((parsed as ErrorBody).code ?? null) : null;
+    throw new ApiError(
+      messageFrom(parsed, `Request failed (${response.status})`),
+      response.status,
+      code,
+    );
   }
   return parsed as T;
 }

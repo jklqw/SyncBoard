@@ -25,7 +25,15 @@ export function generateStressElements(count: number): CanvasElement[] {
     if (element.type === 'rectangle' || element.type === 'ellipse') {
       result.push({ ...element, width: 52, height: 36 });
     } else if (element.type === 'line') {
-      result.push({ ...element, points: [{ x: 0, y: 0 }, { x: 48, y: 30 }], width: 48, height: 30 });
+      result.push({
+        ...element,
+        points: [
+          { x: 0, y: 0 },
+          { x: 48, y: 30 },
+        ],
+        width: 48,
+        height: 30,
+      });
     } else {
       result.push(element);
     }

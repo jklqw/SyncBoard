@@ -36,9 +36,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         }
         if (typeof record.error === 'string') code = record.error;
       }
-    } else if (
-      exception instanceof Prisma.PrismaClientKnownRequestError
-    ) {
+    } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       code = exception.code;
       if (exception.code === 'P2002') {
         status = HttpStatus.CONFLICT;
@@ -68,7 +66,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
         exception instanceof Error ? exception.stack : String(exception),
       );
     } else {
-      this.logger.warn(`${req?.method ?? 'UNKNOWN'} ${req?.url ?? 'unknown'} -> ${status}: ${JSON.stringify(message)}`);
+      this.logger.warn(
+        `${req?.method ?? 'UNKNOWN'} ${req?.url ?? 'unknown'} -> ${status}: ${JSON.stringify(message)}`,
+      );
     }
 
     if (!res.headersSent) {

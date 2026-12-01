@@ -7,10 +7,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
-import {
-  RATE_LIMIT_METADATA,
-  type RateLimitOptions,
-} from '../decorators/rate-limit.decorator';
+import { RATE_LIMIT_METADATA, type RateLimitOptions } from '../decorators/rate-limit.decorator';
 import { clientIp } from '../types';
 import { RateLimitService } from './rate-limit.service';
 
@@ -41,11 +38,7 @@ export class RateLimitGuard implements CanActivate {
       }
     }
 
-    const result = await this.rateLimit.consume(
-      key,
-      options.limit,
-      options.windowMs,
-    );
+    const result = await this.rateLimit.consume(key, options.limit, options.windowMs);
 
     res.setHeader('X-RateLimit-Limit', String(result.limit));
     res.setHeader('X-RateLimit-Remaining', String(result.remaining));

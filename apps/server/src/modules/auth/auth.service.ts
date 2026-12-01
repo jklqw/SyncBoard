@@ -1,9 +1,4 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import * as argon2 from 'argon2';
@@ -19,14 +14,7 @@ import type { LoginDto, RegisterDto } from './dto/auth.dto';
 import { toPublicUser, type PublicUser } from './public-user';
 import type { AccessTokenPayload } from '../../common/guards/jwt-auth.guard';
 
-const AVATAR_COLORS = [
-  '#5B8E7D',
-  '#4C6FA8',
-  '#9A6A4F',
-  '#7A6BA8',
-  '#A85D6B',
-  '#4F7C8A',
-] as const;
+const AVATAR_COLORS = ['#5B8E7D', '#4C6FA8', '#9A6A4F', '#7A6BA8', '#A85D6B', '#4F7C8A'] as const;
 
 const ARGON2_OPTIONS = {
   type: argon2.argon2id,

@@ -58,11 +58,7 @@ export class BoardsController {
 
   @Patch(':id')
   @RequireBoardRole(Role.EDITOR)
-  update(
-    @Param('id') boardId: string,
-    @Body() dto: UpdateBoardDto,
-    @Req() req: Request,
-  ) {
+  update(@Param('id') boardId: string, @Body() dto: UpdateBoardDto, @Req() req: Request) {
     const role = getBoardContext(req)?.role ?? Role.VIEWER;
     return this.boards.update(boardId, dto, role);
   }
@@ -82,12 +78,7 @@ export class BoardsController {
     @Req() req: Request,
   ) {
     const user = requireUser(req);
-    return this.boards.remove(
-      boardId,
-      user.id,
-      clientIp(req),
-      hard === 'true' || hard === '1',
-    );
+    return this.boards.remove(boardId, user.id, clientIp(req), hard === 'true' || hard === '1');
   }
 
   @Post(':id/ws-ticket')
@@ -112,11 +103,7 @@ export class BoardsController {
 
   @Post(':id/comments')
   @RequireBoardRole(Role.COMMENTER)
-  createComment(
-    @Param('id') boardId: string,
-    @Body() dto: CreateCommentDto,
-    @Req() req: Request,
-  ) {
+  createComment(@Param('id') boardId: string, @Body() dto: CreateCommentDto, @Req() req: Request) {
     const user = requireUser(req);
     return this.boards.createComment(boardId, user.id, dto);
   }
@@ -158,11 +145,6 @@ export class BoardsController {
     @Req() req: Request,
   ) {
     const user = requireUser(req);
-    return this.boards.restoreSnapshot(
-      boardId,
-      snapshotId,
-      user.id,
-      clientIp(req),
-    );
+    return this.boards.restoreSnapshot(boardId, snapshotId, user.id, clientIp(req));
   }
 }

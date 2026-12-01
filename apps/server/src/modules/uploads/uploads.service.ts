@@ -52,7 +52,11 @@ export function sniffImageKind(buffer: Buffer): ImageKind | null {
   }
   if (startsWith(buffer, [0x47, 0x49, 0x46, 0x38])) return 'gif';
 
-  const head = buffer.subarray(0, 4096).toString('utf8').replace(/^\uFEFF/, '').trimStart();
+  const head = buffer
+    .subarray(0, 4096)
+    .toString('utf8')
+    .replace(/^\uFEFF/, '')
+    .trimStart();
   if (head.startsWith('<?xml') || head.startsWith('<svg') || head.startsWith('<!DOCTYPE svg')) {
     return 'svg';
   }
@@ -95,7 +99,9 @@ export class UploadsService {
    */
   async store(boardId: string, file: { buffer: Buffer; size: number }): Promise<StoredImage> {
     if (file.size <= 0 || file.size > UPLOAD_MAX_BYTES) {
-      throw new PayloadTooLargeException(`Images must be between 1 byte and ${UPLOAD_MAX_BYTES} bytes`);
+      throw new PayloadTooLargeException(
+        `Images must be between 1 byte and ${UPLOAD_MAX_BYTES} bytes`,
+      );
     }
 
     const kind = sniffImageKind(file.buffer);
@@ -112,13 +118,18 @@ export class UploadsService {
     if (kind === 'svg') {
       body = sanitizeSvg(file.buffer);
       const viewBox = /viewBox\s*=\s*"([^"]+)"/.exec(body)?.[1];
-      const dims = viewBox?.trim().split(/[\s,]+/).map(Number);
+      const dims = viewBox
+        ?.trim()
+        .split(/[\s,]+/)
+        .map(Number);
       width = dims?.[2] ?? 0;
       height = dims?.[3] ?? 0;
     } else if (kind === 'gif') {
       // sharp only decodes the first GIF frame; pass animated GIFs through
       // unchanged after magic-byte verification.
-      const meta = await sharp(file.buffer, { animated: false }).metadata().catch(() => null);
+      const meta = await sharp(file.buffer, { animated: false })
+        .metadata()
+        .catch(() => null);
       width = meta?.width ?? 0;
       height = meta?.height ?? 0;
     } else {
@@ -130,9 +141,7 @@ export class UploadsService {
         throw new BadRequestException('Could not decode image dimensions');
       }
       if (meta.width > IMAGE_MAX_DIMENSION || meta.height > IMAGE_MAX_DIMENSION) {
-        throw new BadRequestException(
-          `Image dimensions must not exceed ${IMAGE_MAX_DIMENSION}px`,
-        );
+        throw new BadRequestException(`Image dimensions must not exceed ${IMAGE_MAX_DIMENSION}px`);
       }
       width = meta.width;
       height = meta.height;

@@ -70,7 +70,7 @@ To make SyncBoard look like a carefully crafted product (comparable to Figma, Li
   - **Top-Left Floating Pill:** Back to Dashboard, editable board title, sync status indicator (Saved / Syncing / Offline).
   - **Top-Right Floating Pill:** Live collaborator avatars (with distinct muted pastel presence colors), Presentation Mode toggle, Share/Permissions button, Export menu.
   - **Bottom-Center Floating Tool Dock:** Crisp icon buttons with keyboard shortcut badges (`V`, `H`, `R`, `O`, `A`, `P`, `T`, `N`, `I`).
-  - **Contextual Properties Panel:** Appears *only* when an object is selected or a drawing tool is active, keeping the workspace calm and uncluttered.
+  - **Contextual Properties Panel:** Appears _only_ when an object is selected or a drawing tool is active, keeping the workspace calm and uncluttered.
 
 ---
 
@@ -78,20 +78,20 @@ To make SyncBoard look like a carefully crafted product (comparable to Figma, Li
 
 ### Languages & Core Stack
 
-| Layer | Technology | Why It Is Chosen |
-| --- | --- | --- |
-| **Language** | TypeScript 5.x (Strict Mode) | End-to-end type safety across frontend, backend, and shared contracts |
-| **Monorepo** | `pnpm` Workspaces + Turborepo | Fast incremental builds, strict dependency isolation, clean repo layout |
-| **Frontend** | React 19 + Vite + Tailwind CSS v4 | Fast HMR, modern styling without runtime overhead |
-| **Canvas Engine** | `konva` + `react-konva` + `perfect-freehand` + `rbush` | Retained-mode scene graph, smooth ink strokes, $O(\log n)$ spatial culling |
-| **Client State** | Zustand + Yjs (`yjs`, `y-indexeddb`, `y-protocols`) | Minimal boilerplate for UI state; CRDT engine for shared document state |
-| **Backend** | NestJS (Node.js 22 LTS) + `@nestjs/platform-ws` | Modular DI architecture, clean guards/pipes, raw WebSocket performance |
-| **Database & ORM** | PostgreSQL 16 + Prisma ORM | Relational RBAC/metadata + binary `BYTEA` CRDT snapshots & audit logs |
-| **Cache & Pub/Sub** | Redis 7 (`ioredis`) | Cross-instance WebSocket sync, rate limiting, refresh-token revocation |
-| **Object Storage** | MinIO (local) / AWS S3 (prod) | Isolated storage for sanitized images & board exports |
-| **Security** | `argon2`, `helmet`, `zod`, `sharp`, `isomorphic-dompurify` | Modern cryptography, strict schema validation, safe media sanitization |
-| **Testing** | Vitest, Jest, Supertest, Playwright, k6 | Unit, integration, multi-browser E2E collaboration, and load testing |
-| **DevOps** | Docker, Docker Compose, Nginx, GitHub Actions | Reproducible builds, hardened reverse proxy, automated CI/CD |
+| Layer               | Technology                                                 | Why It Is Chosen                                                           |
+| ------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Language**        | TypeScript 5.x (Strict Mode)                               | End-to-end type safety across frontend, backend, and shared contracts      |
+| **Monorepo**        | `pnpm` Workspaces + Turborepo                              | Fast incremental builds, strict dependency isolation, clean repo layout    |
+| **Frontend**        | React 19 + Vite + Tailwind CSS v4                          | Fast HMR, modern styling without runtime overhead                          |
+| **Canvas Engine**   | `konva` + `react-konva` + `perfect-freehand` + `rbush`     | Retained-mode scene graph, smooth ink strokes, $O(\log n)$ spatial culling |
+| **Client State**    | Zustand + Yjs (`yjs`, `y-indexeddb`, `y-protocols`)        | Minimal boilerplate for UI state; CRDT engine for shared document state    |
+| **Backend**         | NestJS (Node.js 22 LTS) + `@nestjs/platform-ws`            | Modular DI architecture, clean guards/pipes, raw WebSocket performance     |
+| **Database & ORM**  | PostgreSQL 16 + Prisma ORM                                 | Relational RBAC/metadata + binary `BYTEA` CRDT snapshots & audit logs      |
+| **Cache & Pub/Sub** | Redis 7 (`ioredis`)                                        | Cross-instance WebSocket sync, rate limiting, refresh-token revocation     |
+| **Object Storage**  | MinIO (local) / AWS S3 (prod)                              | Isolated storage for sanitized images & board exports                      |
+| **Security**        | `argon2`, `helmet`, `zod`, `sharp`, `isomorphic-dompurify` | Modern cryptography, strict schema validation, safe media sanitization     |
+| **Testing**         | Vitest, Jest, Supertest, Playwright, k6                    | Unit, integration, multi-browser E2E collaboration, and load testing       |
+| **DevOps**          | Docker, Docker Compose, Nginx, GitHub Actions              | Reproducible builds, hardened reverse proxy, automated CI/CD               |
 
 ### Local Workstation Setup (Install Before Commit 1)
 
@@ -114,7 +114,7 @@ docker --version       # >= 26.x
 docker compose version # >= 2.25
 ```
 
-**Recommended IDE Setup (VS Code):** Install *ESLint*, *Prettier*, *Prisma*, *Tailwind CSS IntelliSense*, *Docker*, and *Error Lens*.
+**Recommended IDE Setup (VS Code):** Install _ESLint_, _Prettier_, _Prisma_, _Tailwind CSS IntelliSense_, _Docker_, and _Error Lens_.
 
 ---
 
@@ -223,6 +223,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
 ### Phase 0: Repository Foundation & Engineering Standards
 
 #### Commit 1 — Initialize Monorepo & Git Hygiene
+
 - **Commands:**
   ```bash
   mkdir syncboard && cd syncboard
@@ -242,6 +243,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 2 — Requirements Spec, Security Policy & Report Scaffold
+
 - **Tasks:**
   1. Create `docs/REQUIREMENTS.md` defining:
      - **Functional Requirements:** Drawing tools, infinite canvas, multi-user CRDT sync, RBAC (Owner, Editor, Commenter, Viewer), dashboard, smart connectors, presentation mode, version history, exports.
@@ -256,6 +258,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 3 — Strict TypeScript, Linting, Formatting & Git Hooks
+
 - **Commands:**
   ```bash
   pnpm add -Dw turbo typescript eslint prettier husky lint-staged @commitlint/cli @commitlint/config-conventional
@@ -272,6 +275,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 4 — Local Development Infrastructure (Docker Compose)
+
 - **Tasks:**
   1. Create `docker-compose.yml` running:
      - `postgres:16-alpine` with healthcheck and named volume.
@@ -289,6 +293,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
 ### Phase 1: Shared Domain Contracts & Database Schema
 
 #### Commit 5 — Shared Types, Zod Schemas & Geometry Utilities
+
 - **Tasks:**
   1. Create `packages/shared` (`package.json`, `tsconfig.json`).
   2. Install `zod` in `packages/shared`.
@@ -304,6 +309,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 6 — Prisma Database Schema & Initial Migration
+
 - **Commands:**
   ```bash
   mkdir -p apps/server && cd apps/server
@@ -329,6 +335,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 7 — Phase 1 Engineering Report Update
+
 - **Tasks:**
   1. Update `docs/ENGINEERING_REPORT.md` — complete **Section 2 (Data Modeling & Persistence Strategy)** explaining why `BYTEA` CRDT state snapshots + fractional `zIndex` outperform row-per-shape JSONB updates under high concurrency.
 - **Commit:**
@@ -342,6 +349,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
 ### Phase 2: High-Performance Local Canvas Engine
 
 #### Commit 8 — Scaffold React Frontend & Tactile Studio Design System
+
 - **Commands:**
   ```bash
   pnpm create vite apps/web --template react-ts
@@ -360,6 +368,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 9 — Infinite Pan & Zoom Konva Stage with Dot-Grid Layer
+
 - **Commands:**
   ```bash
   pnpm --filter web add konva react-konva
@@ -376,6 +385,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 10 — Core Drawing & Authoring Tools
+
 - **Commands:**
   ```bash
   pnpm --filter web add perfect-freehand nanoid
@@ -393,6 +403,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 11 — Selection, Transformer, Multi-Select, Grouping & Clipboard
+
 - **Tasks:**
   1. Implement single-click selection and marquee drag-box selection (`SelectionRect`).
   2. Attach a Konva `Transformer` to selected nodes with live resize, rotation, aspect-ratio lock (`Shift`), and clean visual handles.
@@ -405,6 +416,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 12 — Canvas Performance Optimization (Spatial Index & Layer Isolation)
+
 - **Commands:**
   ```bash
   pnpm --filter web add rbush
@@ -427,6 +439,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 13 — Phase 2 Engineering Report Update
+
 - **Tasks:**
   1. Update `docs/ENGINEERING_REPORT.md` — complete **Section 3 (Canvas Rendering Pipeline & Performance Benchmarks)** with before/after FPS and frame-time metrics for $500$, $2{,}000$, and $5{,}000$ objects.
 - **Commit:**
@@ -440,6 +453,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
 ### Phase 3: Backend Core, Authentication & Board Management
 
 #### Commit 14 — Scaffold Modular NestJS Backend
+
 - **Commands:**
   ```bash
   pnpm --filter server add @nestjs/common @nestjs/core @nestjs/platform-express @nestjs/config @nestjs/websockets @nestjs/platform-ws ioredis zod reflect-metadata rxjs
@@ -456,6 +470,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 15 — Authentication with Argon2id & Rotating Refresh Tokens
+
 - **Commands:**
   ```bash
   pnpm --filter server add argon2 @nestjs/jwt cookie-parser
@@ -473,6 +488,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 16 — Board Management API & Workspace Dashboard
+
 - **Tasks:**
   1. Implement backend endpoints:
      - `GET /api/v1/boards` (filter by recent, owned, shared, favorites, folder, search query; cursor pagination).
@@ -488,6 +504,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 17 — Role-Based Access Control (RBAC) & Invite Links
+
 - **Tasks:**
   1. Implement `PermissionsService` and `@RequireBoardRole(Role.EDITOR)` NestJS Guard checking `Board.ownerId` and `BoardMember.role` against a strict hierarchy (`OWNER > EDITOR > COMMENTER > VIEWER`).
   2. Implement member management endpoints: invite user by email/username, change role, revoke access, generate/rotate/disable shareable invite links (with configurable default role: `VIEWER`, `COMMENTER`, or `EDITOR`).
@@ -500,6 +517,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 18 — Phase 3 Engineering Report Update
+
 - **Tasks:**
   1. Update `docs/ENGINEERING_REPORT.md` — complete **Section 4 (Authentication Lifecycle & RBAC Enforcement Matrix)**.
 - **Commit:**
@@ -513,6 +531,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
 ### Phase 4: Real-Time CRDT Collaboration Engine
 
 #### Commit 19 — Frontend Yjs CRDT Document Model & Collaborative Undo/Redo
+
 - **Commands:**
   ```bash
   pnpm --filter web add yjs y-protocols lib0 y-indexeddb
@@ -529,6 +548,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 20 — Authenticated Yjs WebSocket Sync Gateway
+
 - **Commands:**
   ```bash
   pnpm --filter server add yjs y-protocols lib0
@@ -545,6 +565,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 21 — Redis Pub/Sub Multi-Instance Synchronization
+
 - **Tasks:**
   1. Wire dedicated Redis Publisher and Subscriber connections in `CollabService`.
   2. When a server instance receives a validated Yjs binary update or awareness broadcast for `boardId`, publish it (tagged with `instanceId` to prevent echo loops) to `syncboard:room:{boardId}:updates` and `syncboard:room:{boardId}:awareness`.
@@ -557,6 +578,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 22 — Live Multiplayer Cursors, Presence & 60 FPS Interpolation
+
 - **Tasks:**
   1. Broadcast cursor world coordinates `{ x, y }`, active tool, and selected element IDs via Yjs `Awareness` protocol, throttled to **30 Hz** ($33\text{ ms}$) on the sender.
   2. Render remote cursors on the top-most `OverlayLayer` with crisp custom SVG pointers and user name pills colored with each collaborator's assigned accent color.
@@ -570,6 +592,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 23 — Debounced CRDT Persistence & Offline-First IndexedDB Sync
+
 - **Tasks:**
   1. On the server, implement a debounced persistence worker per active room: flush compacted `Y.encodeStateAsUpdate(doc)` to PostgreSQL (`Board.yjsState`) every $3\text{ seconds}$ of activity, on a max $15\text{ second}$ ceiling during continuous drawing, and immediately when the last editor leaves a room.
   2. Add optimistic concurrency check (`stateVersion`) or Redis distributed lock during room eviction so two instances never clobber a snapshot.
@@ -581,6 +604,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 24 — Phase 4 Engineering Report Update
+
 - **Tasks:**
   1. Update `docs/ENGINEERING_REPORT.md` — complete **Section 5 (Real-Time Distributed Sync, CRDT Convergence & Offline Resilience)**.
 - **Commit:**
@@ -594,6 +618,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
 ### Phase 5: Advanced Product Features
 
 #### Commit 25 — Smart Connectors (Dynamic Shape-Bound Arrows)
+
 - **Tasks:**
   1. When drawing or dragging an arrow endpoint near a shape's edge, snap to anchor points (top, right, bottom, left, or perimeter intersection) and store `{ startBinding: { elementId, anchor }, endBinding: { elementId, anchor } }`.
   2. Whenever a bound shape moves, resizes, or rotates, recalculate attached arrow endpoints in the same Yjs transaction so all collaborators see smooth connected diagrams.
@@ -605,8 +630,9 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 26 — Presentation Mode (Follow-Me) & Pinned Comments
+
 - **Tasks:**
-  1. **Presentation Mode:** Allow an Owner/Editor to click *Present* (broadcasting their viewport `{ x, y, scale }` via Awareness). Other users see a clean banner (*"Following [Name] — Click anywhere to stop"*) and smoothly animate their camera to track the presenter.
+  1. **Presentation Mode:** Allow an Owner/Editor to click _Present_ (broadcasting their viewport `{ x, y, scale }` via Awareness). Other users see a clean banner (_"Following [Name] — Click anywhere to stop"_) and smoothly animate their camera to track the presenter.
   2. **Contextual Comments:** Allow `OWNER`, `EDITOR`, and `COMMENTER` roles to drop comment pins at `(x, y)` coordinates or attached to elements, with threaded replies and resolve toggles persisted via REST API and broadcast in real time.
 - **Commit:**
   ```bash
@@ -615,8 +641,9 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 27 — Version History & Point-in-Time Restore
+
 - **Tasks:**
-  1. Automatically capture periodic `BoardSnapshot` records (e.g., every 10 minutes of active editing) plus allow manual named checkpoints (*"Save Version"*).
+  1. Automatically capture periodic `BoardSnapshot` records (e.g., every 10 minutes of active editing) plus allow manual named checkpoints (_"Save Version"_).
   2. Build a slide-over Version History drawer in `apps/web` allowing Owners/Editors to preview any historical snapshot in read-only mode (by hydrating a temporary local `Y.Doc`) and click **Restore** (which applies a fresh transaction to the live room so all connected clients smoothly transition to the restored state while preserving the pre-restore version as a safety checkpoint).
 - **Commit:**
   ```bash
@@ -625,6 +652,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 28 — Export Engine (PNG, SVG, PDF) & Image Upload Pipeline
+
 - **Commands:**
   ```bash
   pnpm --filter web add jspdf
@@ -643,6 +671,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 29 — Phase 5 Engineering Report Update
+
 - **Tasks:**
   1. Update `docs/ENGINEERING_REPORT.md` — complete **Section 6 (Advanced Features: Smart Connectors, Versioning & Export Pipeline)**.
 - **Commit:**
@@ -658,6 +687,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
 > Every security control gets its own clean commit so reviewers and recruiters can inspect your security engineering discipline directly in `git log`.
 
 #### Commit 30 — HTTP Security Headers, Strict CSP, CORS & CSRF Protection
+
 - **Commands:**
   ```bash
   pnpm --filter server add helmet
@@ -674,6 +704,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 31 — Redis-Backed Sliding-Window Rate Limiting (HTTP & WebSocket)
+
 - **Commands:**
   ```bash
   pnpm --filter server add @nestjs/throttler
@@ -691,6 +722,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 32 — WebSocket RBAC Enforcement & CRDT Payload Hardening
+
 - **Tasks:**
   1. **Critical CRDT Security Control:** In `CollabGateway`, inspect every incoming binary Yjs message type (`messageSync` vs `messageAwareness`):
      - If the user's role is `VIEWER` or `COMMENTER`, **reject and drop** all Yjs document write updates (`syncStep2` / `update`) while still permitting read-only `syncStep1` and optionally presence awareness!
@@ -704,6 +736,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 33 — Safe File Upload & Media Sanitization
+
 - **Commands:**
   ```bash
   pnpm --filter server add sharp file-type isomorphic-dompurify
@@ -720,6 +753,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 34 — Session Hardening, Reuse Detection & Structured Audit Logging
+
 - **Tasks:**
   1. Implement **Refresh Token Reuse Detection**: if an already-rotated refresh token is presented again (indicating token theft), immediately revoke the entire `familyId` session chain in PostgreSQL + Redis and write a high-severity `AuditLog` entry.
   2. Ensure structured logs (`pino`) redact `authorization`, `cookie`, `password`, `passwordHash`, and `token` fields at the serializer level so secrets never reach log files.
@@ -731,6 +765,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 35 — Supply Chain & Container Hardening
+
 - **Tasks:**
   1. Configure `.github/dependabot.yml` for automated dependency security updates.
   2. Add root scripts `"security:audit": "pnpm audit --audit-level=high"` and configure Gitleaks/secret scanning in CI.
@@ -742,6 +777,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 36 — Phase 6 Security Verification & Threat Model Report
+
 - **Tasks:**
   1. Update `docs/ENGINEERING_REPORT.md` — complete **Section 7 (OWASP Threat Model & Security Hardening Report)** mapping every threat (Broken Access Control, Injection/XSS, WebSocket Abuse, Token Theft, Malicious Uploads, DoS) to its implemented defense and verification method.
 - **Commit:**
@@ -755,6 +791,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
 ### Phase 7: Testing, Load Benchmarks, Docker & CI/CD
 
 #### Commit 37 — Unit & Integration Tests
+
 - **Commands:**
   ```bash
   pnpm --filter shared add -D vitest
@@ -771,6 +808,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 38 — Multi-User Real-Time E2E Tests (Playwright)
+
 - **Commands:**
   ```bash
   pnpm add -Dw @playwright/test
@@ -788,6 +826,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 39 — Concurrency Load Testing Script (20+ Simultaneous Users)
+
 - **Tasks:**
   1. Create `tests/load/collab-stress.js` (using `k6` or a Node WebSocket harness with `yjs`) simulating **25 concurrent users** joining one board, broadcasting cursor moves at 20 Hz, and performing concurrent shape creates/moves for 60 seconds.
   2. Measure and log p50/p95 broadcast latency, server CPU/RAM usage, PostgreSQL write frequency, and verify 100% CRDT state hash equality across all 25 clients at test end.
@@ -798,6 +837,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 40 — Production Multi-Stage Dockerfiles & Hardened Nginx Proxy
+
 - **Tasks:**
   1. Create multi-stage `apps/web/Dockerfile` (Node builder -> unprivileged `nginxinc/nginx-unprivileged:alpine` serving static assets).
   2. Create multi-stage `apps/server/Dockerfile` (prune monorepo -> build -> run as non-root `USER node` with `dumb-init` and read-only filesystem compatibility).
@@ -810,6 +850,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 41 — GitHub Actions CI/CD Pipeline
+
 - **Tasks:**
   1. Create `.github/workflows/ci.yml` running on every push and PR to `main`:
      - Job 1: `pnpm lint` + `pnpm typecheck` + `pnpm build`.
@@ -823,6 +864,7 @@ Follow these 7 phases and **42 atomic commits** in exact order. Verify that the 
   ```
 
 #### Commit 42 — Polished `README.md`, Demo Assets & Final Engineering Report
+
 - **Tasks:**
   1. Capture 2–3 high-craft screenshots and a short 10-second GIF of two users collaborating smoothly on an architecture diagram in `docs/assets/`.
   2. Write a clean, visually balanced `README.md` (badges, preview GIF, architecture diagram, feature highlights, performance & load-test numbers, quick start, links to docs).
@@ -850,6 +892,7 @@ Create **one consolidated file** at `docs/ENGINEERING_REPORT.md` in Commit 2 and
 ---
 
 ## 1. Executive Summary & System Scope (Phase 0)
+
 - **Problem Statement:** Challenges of building low-latency, conflict-free collaborative canvases.
 - **Target SLAs:** $< 60\text{ ms}$ p95 cursor sync, $60\text{ FPS}$ at $5{,}000$ elements, $0$ data loss under $25$ concurrent editors.
 - **Architecture Decision Records (ADRs):**
@@ -858,48 +901,55 @@ Create **one consolidated file** at `docs/ENGINEERING_REPORT.md` in Commit 2 and
   - ADR-003: Why NestJS + PostgreSQL + Redis Pub/Sub.
 
 ## 2. Domain Modeling & Persistence Architecture (Phase 1)
+
 - Canonical element schema design and fractional indexing (`zIndex`) for conflict-free ordering.
 - Relational schema overview (`User`, `RefreshToken`, `Board`, `BoardMember`, `BoardSnapshot`, `BoardComment`, `AuditLog`).
 - Why compacted binary CRDT snapshots (`BYTEA`) avoid PostgreSQL write amplification.
 
 ## 3. Canvas Rendering & Performance Engineering (Phase 2)
+
 - 4-layer Konva architecture (Grid, Static, Active, Overlay).
 - $O(\log n)$ viewport culling using `rbush` R-Tree spatial indexing.
 - **Measured Benchmarks:**
   | Element Count | Without Culling (FPS) | With RBush + Layer Isolation (FPS) | Heap Memory (MB) |
-  | --- | --- | --- | --- |
-  | 500 | _record_ | _record_ | _record_ |
-  | 2,000 | _record_ | _record_ | _record_ |
-  | 5,000 | _record_ | _record_ | _record_ |
+  | ------------- | --------------------- | ---------------------------------- | ---------------- |
+  | 500           | _record_              | _record_                           | _record_         |
+  | 2,000         | _record_              | _record_                           | _record_         |
+  | 5,000         | _record_              | _record_                           | _record_         |
 
 ## 4. Authentication & RBAC Enforcement (Phase 3)
+
 - Password storage parameters (Argon2id memory/time/parallelism).
 - Short-lived Access JWT + Rotating HttpOnly Refresh Token sequence.
 - Complete Role Permission Matrix (`OWNER`, `EDITOR`, `COMMENTER`, `VIEWER`) across REST and WebSocket endpoints.
 
 ## 5. Real-Time Distributed Sync & Offline Resilience (Phase 4)
+
 - Binary Yjs Sync Step 1/2 protocol flow and single-use WS ticket handshake.
 - Horizontal scaling topology with Redis Pub/Sub and echo-loop prevention.
 - Awareness throttling ($30\text{ Hz}$) + client-side `requestAnimationFrame` cursor interpolation.
 - Debounced snapshot flushing & IndexedDB offline conflict-free merge behavior.
 
 ## 6. Advanced Features Engineering (Phase 5)
+
 - Smart connector binding math and orthogonal elbow path routing.
 - Presentation Follow-Me camera synchronization.
 - Version History snapshot hydration and non-destructive point-in-time restore.
 - High-DPI PNG, pure vector SVG, and PDF export pipeline.
 
 ## 7. Security Hardening & OWASP Threat Model (Phase 6)
-| Threat Category | Attack Vector | Mitigation Implemented | Commit Ref | Verification |
-| --- | --- | --- | --- | --- |
-| Broken Access Control | Viewer sends crafted Yjs binary update over WS | Server-side Yjs frame inspection + live Redis revocation | `security(ws)` | Playwright + Unit Test |
-| Credential Stuffing | Brute-force login / token theft | Argon2id + Redis sliding-window rate limit + token reuse detection | `security(auth)` | Supertest |
-| XSS / Script Injection | Malicious SVG upload or text payload | Magic-byte check + Sharp re-encode + DOMPurify + strict CSP | `security(uploads)` | Unit Test + Header Scan |
-| DoS / Resource Exhaustion | WebSocket frame flood or huge CRDT payload | WS `maxPayload` cap + per-socket token bucket | `security(rate-limit)` | k6 Stress Test |
-| CSRF & Clickjacking | Cross-site cookie abuse / framing | `SameSite=Lax`, Origin/CSRF guard, `frame-ancestors 'none'` | `security(http)` | Automated Security Check |
-| Supply Chain & Container | Vulnerable deps or root container breakout | `pnpm audit`, Dependabot, Trivy CI scan, non-root `USER node` | `security(supply-chain)` | GitHub Actions CI |
+
+| Threat Category           | Attack Vector                                  | Mitigation Implemented                                             | Commit Ref               | Verification             |
+| ------------------------- | ---------------------------------------------- | ------------------------------------------------------------------ | ------------------------ | ------------------------ |
+| Broken Access Control     | Viewer sends crafted Yjs binary update over WS | Server-side Yjs frame inspection + live Redis revocation           | `security(ws)`           | Playwright + Unit Test   |
+| Credential Stuffing       | Brute-force login / token theft                | Argon2id + Redis sliding-window rate limit + token reuse detection | `security(auth)`         | Supertest                |
+| XSS / Script Injection    | Malicious SVG upload or text payload           | Magic-byte check + Sharp re-encode + DOMPurify + strict CSP        | `security(uploads)`      | Unit Test + Header Scan  |
+| DoS / Resource Exhaustion | WebSocket frame flood or huge CRDT payload     | WS `maxPayload` cap + per-socket token bucket                      | `security(rate-limit)`   | k6 Stress Test           |
+| CSRF & Clickjacking       | Cross-site cookie abuse / framing              | `SameSite=Lax`, Origin/CSRF guard, `frame-ancestors 'none'`        | `security(http)`         | Automated Security Check |
+| Supply Chain & Container  | Vulnerable deps or root container breakout     | `pnpm audit`, Dependabot, Trivy CI scan, non-root `USER node`      | `security(supply-chain)` | GitHub Actions CI        |
 
 ## 8. Testing, Load Benchmarks & Production Readiness (Phase 7)
+
 - Unit & integration test coverage summary.
 - Multi-browser Playwright E2E collaboration verification results.
 - **25-User Load Test Results:** p50/p95 sync latency, peak memory/CPU, DB writes/sec, and 100% CRDT state hash convergence confirmation.

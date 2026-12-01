@@ -2,11 +2,7 @@ import type { Request, Response } from 'express';
 import { REFRESH_COOKIE_NAME } from '../../common/constants/limits';
 import { ttlToMilliseconds, type Env } from '../../common/config/env.schema';
 
-export function setRefreshCookie(
-  res: Response,
-  token: string,
-  env: Env,
-): void {
+export function setRefreshCookie(res: Response, token: string, env: Env): void {
   res.cookie(REFRESH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',

@@ -5,10 +5,7 @@ import { RateLimitService } from './rate-limit.service';
 
 @Global()
 @Module({
-  providers: [
-    RateLimitService,
-    { provide: APP_GUARD, useClass: RateLimitGuard },
-  ],
+  providers: [RateLimitService, { provide: APP_GUARD, useClass: RateLimitGuard }],
   exports: [RateLimitService],
 })
 export class RateLimitModule {}

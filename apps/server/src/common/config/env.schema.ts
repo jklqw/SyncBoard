@@ -37,8 +37,16 @@ export const envSchema = z.object({
   MINIO_BUCKET: z.string().min(1).default('syncboard-media'),
   MINIO_PUBLIC_URL: z.string().url(),
 
-  MAX_DOCUMENT_BYTES: z.coerce.number().int().positive().default(8 * 1024 * 1024),
-  MAX_WS_FRAME_BYTES: z.coerce.number().int().positive().default(1024 * 1024),
+  MAX_DOCUMENT_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(8 * 1024 * 1024),
+  MAX_WS_FRAME_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(1024 * 1024),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -69,9 +77,7 @@ export function parseEnv(config: Record<string, unknown>): Env {
     for (const key of SECRET_KEYS) {
       const value = String(env[key]);
       if (PLACEHOLDER_PATTERN.test(value) || value.length < 32) {
-        throw new Error(
-          `Refusing to start in production with a placeholder or short ${key}.`,
-        );
+        throw new Error(`Refusing to start in production with a placeholder or short ${key}.`);
       }
     }
     for (const key of ['DATABASE_URL', 'REDIS_URL', 'CORS_ORIGIN'] as const) {

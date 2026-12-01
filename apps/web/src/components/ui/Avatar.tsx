@@ -27,7 +27,10 @@ export function Avatar({ name, color, size = 28, presence, className }: AvatarPr
     .join('');
 
   return (
-    <span className={cn('relative inline-flex flex-none', className)} style={{ width: size, height: size }}>
+    <span
+      className={cn('relative inline-flex flex-none', className)}
+      style={{ width: size, height: size }}
+    >
       <span
         className="sb-avatar"
         title={name}

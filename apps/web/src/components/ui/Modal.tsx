@@ -61,7 +61,10 @@ export function Modal({
   if (!open) return null;
 
   return createPortal(
-    <div className="sb-scrim" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div
+      className="sb-scrim"
+      onPointerDown={(event) => event.target === event.currentTarget && onClose()}
+    >
       <div
         ref={panelRef}
         role="dialog"
@@ -77,7 +80,12 @@ export function Modal({
             </h2>
             {description ? <p className="sb-hint mt-1">{description}</p> : null}
           </div>
-          <button type="button" className="sb-icon-btn sb-icon-btn--sm" aria-label="Close dialog" onClick={onClose}>
+          <button
+            type="button"
+            className="sb-icon-btn sb-icon-btn--sm"
+            aria-label="Close dialog"
+            onClick={onClose}
+          >
             <X size={16} strokeWidth={1.8} />
           </button>
         </div>

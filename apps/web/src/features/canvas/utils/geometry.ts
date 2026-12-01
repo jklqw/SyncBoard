@@ -29,7 +29,9 @@ export function elementBoundsWithRotation(element: CanvasElement): Rect {
 }
 
 export function elementsIntersect(rect: Rect, elements: CanvasElement[]): string[] {
-  return elements.filter((element) => rectsIntersect(rect, getElementBounds(element))).map((element) => element.id);
+  return elements
+    .filter((element) => rectsIntersect(rect, getElementBounds(element)))
+    .map((element) => element.id);
 }
 
 export function selectionBounds(elements: CanvasElement[]): Rect | null {

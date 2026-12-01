@@ -136,7 +136,9 @@ export function PropertiesInspector({ selected }: PropertiesInspectorProps) {
         />
       </div>
 
-      {(tool === 'text' || tool === 'sticky' || selected.some((el) => el.type === 'text' || el.type === 'sticky')) && (
+      {(tool === 'text' ||
+        tool === 'sticky' ||
+        selected.some((el) => el.type === 'text' || el.type === 'sticky')) && (
         <div>
           <div className="mb-1.5 text-[11px] text-[var(--sb-secondary)]">Font size</div>
           <div className="flex flex-wrap gap-1">

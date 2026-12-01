@@ -33,7 +33,13 @@ export const StickyShape = memo(function StickyShape({
       onDblClick={() => onOpenEditor?.(element.id)}
       onDblTap={() => onOpenEditor?.(element.id)}
     >
-      <Rect width={width} height={height} fill={tone.fill} stroke="rgba(24,24,27,0.10)" strokeWidth={1} />
+      <Rect
+        width={width}
+        height={height}
+        fill={tone.fill}
+        stroke="rgba(24,24,27,0.10)"
+        strokeWidth={1}
+      />
       <Text
         text={element.text || 'Double-click to edit'}
         x={12}

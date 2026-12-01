@@ -12,7 +12,12 @@ interface VersionHistoryDrawerProps {
   onClose: () => void;
 }
 
-export function VersionHistoryDrawer({ boardId, open, canRestore, onClose }: VersionHistoryDrawerProps) {
+export function VersionHistoryDrawer({
+  boardId,
+  open,
+  canRestore,
+  onClose,
+}: VersionHistoryDrawerProps) {
   const showToast = useUiStore((state) => state.showToast);
   const [snapshots, setSnapshots] = useState<SnapshotDto[]>([]);
   const [loading, setLoading] = useState(false);

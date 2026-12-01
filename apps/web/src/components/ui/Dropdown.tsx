@@ -20,7 +20,14 @@ export interface DropdownProps {
   onOpenChange?: ((open: boolean) => void) | undefined;
 }
 
-export function Dropdown({ trigger, items, align = 'end', heading, open, onOpenChange }: DropdownProps) {
+export function Dropdown({
+  trigger,
+  items,
+  align = 'end',
+  heading,
+  open,
+  onOpenChange,
+}: DropdownProps) {
   return (
     <Popover trigger={trigger} align={align} open={open} onOpenChange={onOpenChange}>
       {(close) => (
@@ -48,7 +55,11 @@ export function Dropdown({ trigger, items, align = 'end', heading, open, onOpenC
             >
               {item.icon ? <span className="flex-none opacity-70">{item.icon}</span> : null}
               <span className="flex-1">{item.label}</span>
-              {item.checked ? <span className="text-[var(--sb-accent)]" aria-hidden="true">✓</span> : null}
+              {item.checked ? (
+                <span className="text-[var(--sb-accent)]" aria-hidden="true">
+                  ✓
+                </span>
+              ) : null}
             </button>
           ))}
         </div>

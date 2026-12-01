@@ -40,19 +40,13 @@ export class AuthController {
   @Post('refresh')
   @UseGuards(CsrfGuard)
   @RateLimit({ keyPrefix: 'auth:refresh', limit: 30, windowMs: 60_000 })
-  async refresh(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     return this.auth.refresh(req, res);
   }
 
   @Post('logout')
   @UseGuards(CsrfGuard)
-  async logout(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     return this.auth.logout(req, res);
   }
 

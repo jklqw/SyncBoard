@@ -2,12 +2,7 @@ import * as decoding from 'lib0/decoding';
 import { Role, canWriteBoard } from '../../common/constants/roles';
 import { MSG_AWARENESS, MSG_SYNC, SYNC_STEP1, SYNC_STEP2, SYNC_UPDATE } from './yjs-protocol';
 
-export type YjsMessageKind =
-  | 'sync-step1'
-  | 'sync-step2'
-  | 'sync-update'
-  | 'awareness'
-  | 'unknown';
+export type YjsMessageKind = 'sync-step1' | 'sync-step2' | 'sync-update' | 'awareness' | 'unknown';
 
 export interface ClassifiedYjsMessage {
   opcode: number;

@@ -17,7 +17,8 @@ export const PathShape = memo(function PathShape({
 }: ShapeProps<LineElement | ArrowElement | FreehandElement>) {
   const handlers = {
     onClick: (event: { evt: MouseEvent }) => onSelect?.(element.id, event.evt.shiftKey),
-    onTap: (event: { evt: Event }) => onSelect?.(element.id, 'shiftKey' in event.evt && event.evt.shiftKey === true),
+    onTap: (event: { evt: Event }) =>
+      onSelect?.(element.id, 'shiftKey' in event.evt && event.evt.shiftKey === true),
   };
 
   if (element.type === 'freehand') {

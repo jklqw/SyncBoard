@@ -31,7 +31,10 @@ export function CommentsPanel({ boardId, role, open, onClose }: CommentsPanelPro
   const allowed = canComment(role);
 
   const roots = useMemo(
-    () => comments.filter((comment) => !comment.parentId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+    () =>
+      comments
+        .filter((comment) => !comment.parentId)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     [comments],
   );
 
@@ -81,7 +84,13 @@ export function CommentsPanel({ boardId, role, open, onClose }: CommentsPanelPro
               <MessageCircle size={15} />
               Comments
             </div>
-            <IconButton label="Close" icon={<X size={15} />} onClick={onClose} tooltip={false} small />
+            <IconButton
+              label="Close"
+              icon={<X size={15} />}
+              onClick={onClose}
+              tooltip={false}
+              small
+            />
           </header>
 
           <div className="sb-scroll flex-1 overflow-y-auto p-3">
@@ -90,7 +99,9 @@ export function CommentsPanel({ boardId, role, open, onClose }: CommentsPanelPro
                 <span className="sb-spinner" />
               </div>
             ) : roots.length === 0 ? (
-              <p className="sb-hint py-6 text-center">No comments yet. Click the canvas with comments open to pin one.</p>
+              <p className="sb-hint py-6 text-center">
+                No comments yet. Click the canvas with comments open to pin one.
+              </p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {roots.map((comment) => (
@@ -101,7 +112,9 @@ export function CommentsPanel({ boardId, role, open, onClose }: CommentsPanelPro
                         {new Date(comment.createdAt).toLocaleString()}
                       </span>
                     </div>
-                    <p className={`text-[13px] ${comment.resolved ? 'text-[var(--sb-muted)] line-through' : ''}`}>
+                    <p
+                      className={`text-[13px] ${comment.resolved ? 'text-[var(--sb-muted)] line-through' : ''}`}
+                    >
                       {comment.body}
                     </p>
                     {allowed ? (
@@ -127,7 +140,9 @@ export function CommentsPanel({ boardId, role, open, onClose }: CommentsPanelPro
                   Pin at ({Math.round(draft.x)}, {Math.round(draft.y)})
                 </p>
               ) : (
-                <p className="sb-hint mb-2">Click the board to place a pin, then write a comment.</p>
+                <p className="sb-hint mb-2">
+                  Click the board to place a pin, then write a comment.
+                </p>
               )}
               <textarea
                 className="sb-input mb-2 min-h-[72px] resize-y"

@@ -39,11 +39,7 @@ export interface RateLimitResult {
 export class RateLimitService {
   constructor(private readonly redis: RedisService) {}
 
-  async consume(
-    key: string,
-    limit: number,
-    windowMs: number,
-  ): Promise<RateLimitResult> {
+  async consume(key: string, limit: number, windowMs: number): Promise<RateLimitResult> {
     const raw = (await this.redis.client.eval(
       SLIDING_WINDOW_LUA,
       1,
